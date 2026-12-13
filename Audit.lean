@@ -202,6 +202,14 @@ open OWF
 #print axioms OWF.Rel.hidden_agreement
 #print axioms OWF.Rel.advice_gap
 #print axioms OWF.Rel.plain_advice_gap
+#print axioms OWF.IL.close_agreement
+#print axioms OWF.IL.agreement_bands
+#print axioms OWF.IL.of_agreement
+#print axioms OWF.IL.mixed_not_poly
+#print axioms OWF.IL.fixed_poly
+#print axioms OWF.IL.mixed_overlap
+#print axioms OWF.IL.inefficient_iff
+#print axioms OWF.IL.mixed_secure_iff
 
 open Lean Elab Command in
 run_cmd do

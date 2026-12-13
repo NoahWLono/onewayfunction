@@ -50,7 +50,7 @@ Gao Ming, [A proof of P≠NP](https://arxiv.org/pdf/2203.05022v16), v16, Decembe
 
 ## Checkpoint 5 — program selection, communication and oracles
 
-Additional sources checked on 13 December 2026.
+Additional sources checked on 12 December 2026.
 
 * **Program selection.** [Levin, The Tale of One-Way Functions, §4.1](https://arxiv.org/pdf/cs/0012023v5) discusses combining inversion algorithms under a time–success tradeoff. In `Menu.criterion`, a length-dependent index chooses among polynomially many programs with fixed clock and tape exponents. This choice carries only O(log N) bits of information. `DecisionGame.menu_search` tries the indices and compatible lengths, then verifies reconstructed preimages. The equivalent lower bound remains open and does not cover arbitrary polynomial-size circuit families.
 * **Communication and scans.** Benny Chor and Oded Goldreich, [Unbiased Bits from Sources of Weak Randomness and Probabilistic Communication Complexity](https://doi.org/10.1137/0217015), SIAM Journal on Computing 17 (1988), 230–261. See [their MIT report](https://dspace.mit.edu/handle/1721.1/149092), Theorem 25(2), p. 39, for inner product, and [Tim Roughgarden, §4.3.4, p. 63, footnote 7](https://arxiv.org/pdf/1509.06257v1#page=72) for simulating multiple passes by exchanging memory states. `IP.communication` assumes the two halves of every even-length substring can determine the answer with little communication once the surrounding bits are fixed. `IP.streaming` charges (2p−1)s+1 bits for p full passes with s bits of state, including the answer. Both bounds also hold for `trimMask`, which has a polynomial-time optimal classifier for N ≥ 16.

@@ -1,6 +1,6 @@
 # One-way functions and the uniformity gap
 
-Research checkpoint 5, 13 December 2026. **The unconditional existence problem is open.** This library formalizes partial results in Lean for finite-control multitape Turing machines with uniform fair random tapes. It proves equivalence to a bounded function algebra. No theorem asserts `OWF.ExistsOWF` without a hypothesis. Read the 31-page paper in `paper/report.pdf`.
+Research checkpoint 6, 12 December 2026. **The unconditional existence problem is open.** This library formalizes partial results in Lean for finite-control multitape Turing machines with uniform fair random tapes. It proves equivalence to a bounded function algebra. No theorem asserts `OWF.ExistsOWF` without a hypothesis. [Read the research draft](paper/report.pdf) or [download the Lean sources and LaTeX files](dist/owf-lean.zip).
 
 ## Principal results
 
@@ -16,7 +16,7 @@ The equivalence is proved. Divergence is open. `OWF.Univ.eventually_above_two` u
 
 ### Conditional sampling and optimal classification
 
-* `OWF.IL.sampling_bands` proves that if one-way functions do not exist, the joint law of an output and its original input can be approximated in total variation by a polynomial-time sampler given only that output, the length parameter and fresh coins. The same algorithm works throughout arbitrarily late polynomial intervals. The hash-based proof, including uniformity over hash lengths, appears on pages 18–19.
+* `OWF.IL.sampling_bands` proves that if one-way functions do not exist, the joint law of an output and its original input can be approximated in total variation by a polynomial-time sampler given only that output, the length parameter and fresh coins. The same algorithm works throughout arbitrarily late polynomial intervals. The hash-based proof, including uniformity over hash lengths, appears in Sections 7.1–7.2.
 * `OWF.BitGame.universal_iff` reduces the question to simulating a single hidden bit. `OWF.DecisionGame.bayes_max` proves optimality of an exhaustive decision rule. `OWF.TM.classification_iff` gives a machine-based equivalence using exact finite scores for one explicit experiment. For every efficient randomized classifier one still needs to prove an eventual accuracy deficit greater than N^(-6).
 * `OWF.DecisionGame.local_both` proves this deficit for adaptive decision trees making q reads with q^p ≤ N for some fixed p ≥ 1. `OWF.DecisionGame.control` proves that the same read bound holds in another experiment where a fixed polynomial-time strategy is optimal at every N ≥ 16. This leaves general polynomial-time classification open.
 
@@ -30,6 +30,11 @@ The equivalence is proved. Divergence is open. `OWF.Univ.eventually_above_two` u
 * `OWF.Effective.hard` replaces the compactness construction with finite searches relative to the given strategy sequence. `OWF.Effective.finish` and `OWF.Effective.defeats` verify that every required test succeeds. This construction can take enormous time.
 * `OWF.Rel.existence_iff` equates the fixed-round function-oracle model with the tape-machine question when the oracle has an ordinary polynomial-time implementation. `OWF.Rel.sparse_boundary` constructs two length-doubling tables extending any specified finite prefix, with opposite answers to relative existence. They can differ on at most 2^⌊n/3⌋ addresses at each length n. `OWF.Rel.no_dense_requirements` proves every countable family of dense open conditions can be met while excluding relative one-way functions.
 * `OWF.Rel.plain_advice_gap` bounds agreement of any fixed efficient forward predictor with the hard table hidden in the positive oracle. For all sufficiently large n and all advice strings a with n^(2d+6) 2^|a| ≤ 2^n, the fraction of correct outputs is less than n^(-d). `OWF.Rel.advice_gap` allows the predictor access to the original base oracle. The positive oracle itself is provably outside the ordinary polynomial-time class.
+
+### Agreement with a secure map
+
+* `OWF.IL.of_agreement` gives a sufficient condition for ordinary one-way functions. Let f resist ordinary efficient inversion, with no efficiency requirement on f. Suppose some fixed efficient g agrees with f on at least an n^(-d) fraction of inputs at some length n in every sufficiently late interval [m,m^q], for fixed d and q ≥ 1. Then one-way functions exist. The proof uses conditional sampling to control collisions.
+* `OWF.IL.mixed_secure_iff` characterizes existence by the security of a fixed computable map M. On inputs starting with one it returns the tagged output of the inefficient diagonal permutation. Otherwise it returns the other tag followed by the output of the efficient universal candidate. `OWF.IL.mixed_not_poly` proves M is inefficient and `OWF.IL.mixed_overlap` gives a fixed efficient evaluator agreeing on exactly half of the inputs at every positive length. The security of M remains open.
 
 ## Reproduction
 
@@ -47,14 +52,16 @@ For an additional check after building, run
 lake env lean --run Replay.lean
 ```
 
-This utility imports `Std` into a fresh environment. It replays each project module in dependency order, retaining the checked kernel environment while resetting the elaborator cache between modules to avoid collisions among private names. Lean 4.19.0 replayed 4,153 declarations, including all 3,140 theorem declarations. Its replay facility skips unsafe and partial declarations. All 1,742 skipped names here are generated compiler auxiliaries. None are theorems. Replaying uses the same Lean kernel as the build. The output is in `replay.log`.
+This utility imports `Std` into a fresh environment. It replays each project module in dependency order, retaining the checked kernel environment while resetting the elaborator cache between modules to avoid collisions among private names. Lean 4.19.0 replayed 4,192 declarations, including all 3,175 theorem declarations. Its replay facility skips unsafe and partial declarations. All 1,752 skipped names here are generated compiler auxiliaries. None are theorems. Replaying uses the same Lean kernel as the build. The output is in `replay.log`.
 
-To regenerate the PDF with a TeX Live installation including Latin Modern, TikZ, microtype and latexmk, run
+To regenerate the PDF with a TeX Live installation including BibTeX, Latin Modern, AMS classes, TikZ, the LaTeX extra packages and latexmk, run
 
 ```sh
 cd paper
 latexmk -pdf -halt-on-error report.tex
 ```
+
+Use `./package.sh` to produce the source ZIP after clean checks, kernel replay, another check of the extracted project, and a comparison of the text from a fresh typeset PDF against the supplied copy. This also needs zip, unzip, Poppler utilities and sha256sum. From a checkout, verify the delivered files with `sha256sum -c dist/SHA256SUMS`.
 
 ## Reading order
 
@@ -97,6 +104,7 @@ All names below are in namespace OWF. The entry point `OWF.lean` imports the com
 | RelSparse, RelPlant, RelRequest, RelPerfect, RelCollapse | Reserved addresses, forward access and inversion at padded addresses |
 | RelBaire, RelGeneric, RelPositive, RelBoundary | Dense open requirements, planted relative security and opposite relative outcomes |
 | OraclePick, OracleYoung, OraclePredict, OracleAdvice, RelAdvice | Conditional sampling, weighted sum bound and advice obstruction for forward prediction |
+| Overlap, OverlapMix | Transfer by agreement, an inefficient mixed map and an equivalent criterion |
 
 ## Limits
 
