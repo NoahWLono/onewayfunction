@@ -26,3 +26,20 @@ The repository can be rebuilt offline with the pinned Lean toolchain. In the ori
 ## Verification rules for subsequent work
 
 Retain the distinction between conditional and unconditional statements. Recheck the quantifier order, random tape distribution, treatment of collisions and all length changes. Run `./verify.sh`, then rebuild the PDF and test the ZIP in a clean directory. Append a dated entry with new theorem names, actual hypotheses, any disproof of an approach and the precise remaining obstruction.
+
+## Checkpoint 2 — 12 December 2026
+
+Status remains open. The proposed universal evaluation direction is now implemented. The main reduction is in `OWF/Scalar.lean`. All OWF module imports are local or from the bundled Lean libraries. The original artifacts are preserved separately in the workspace.
+
+1. Compiled every `Poly` derivation into one clocked stack interpreter, proving polynomial bounds on both steps and encoded state length. The interpreter evaluates arbitrary codes totally. It simulates every certified program with a sufficiently large polynomial budget. The compiler measures encoded size directly because pairing with a long left field can double its size.
+2. Constructed the explicit `Univ.universal` using disjoint polynomial-offset slices for program and input-length pairs. `Univ.reduce` proves an exact success transfer over consecutive polynomial windows. The target is in `Poly` unconditionally.
+3. Proved `Amp.amplify`, the weak-to-strong direct-product theorem. `Amp.any_iff_half` equates any-length OWF existence with eventual success at most half on the fixed candidate for every efficient attack and tape budget. The quantification permits the threshold length to depend on each attack.
+4. Proved `Univ.divergence_iff`. The one remaining arithmetic conjecture is that for every fixed B, all sufficiently large n have `Univ.threshold n > B`. This is equivalent to the original question in this model. The threshold is the first c ≤ n winning on strictly over half the trials, or n+1. Its value at 0 is 0 and at 1 is 2, calculated with #eval. The small values have no bearing on the conjecture. Each simulator gets (n+2)^c bits of state, steps and tape, plus an outer polynomial enumeration and verifier. The index c is not a literal total runtime exponent.
+5. `Univ.local_menu` handles all polynomially many local decoders even if a selector can see the full challenge. `Univ.eventually_above_two` uses only the long input header and the fixed-list bound. `Univ.finite_clock_control` shows that every finite collection of initial clocks can be beaten by a padded identity with a perfect efficient inverse. No induction to arbitrary c follows.
+
+### Live proof attempts
+
+* The first unsolved regime of this counting approach is c ≥ 3, where the unary header need no longer hide the request. A lower bound from padding alone is uninformative. Program simulations with global reads and arbitrary verified search are the difficulty. In particular one cannot use a local query lower bound once an inverter can inspect every field.
+* A second approach is to characterize exactly what non-divergence implies for simultaneous efficient inversion across many functions and lengths. Non-divergence supplies a single fixed clock succeeding frequently at infinitely many lengths. Do not silently replace infinitely many by all sufficiently large lengths. Reductions to a contradiction must preserve that distinction.
+* Another independent direction is to verify two-way simulation with a conventional machine model, starting with clocked binary-tape machines. The compiler here simulates the project algebra, and does not prove completeness for standard Turing machines.
+* To audit, run `./verify.sh`. The paper now has thirteen pages. The universal construction, direct product, scalar reduction and controls are on pages 8–12. The source archive contains their complete proofs. The absolute-path helper /workspace/package-check.sh belongs only to the original workspace and creates and tests a new ZIP from source.

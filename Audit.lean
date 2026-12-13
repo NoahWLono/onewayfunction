@@ -33,6 +33,34 @@ open OWF
 #print axioms OWF.OneWay.prefix_separation
 #print axioms OWF.existsOWF_ne
 
+#print OWF.Univ.threshold
+#check OWF.Univ.divergence_iff
+#print axioms OWF.VM.compile
+#print axioms OWF.VM.poly_eval
+#print axioms OWF.VM.eval_complete
+#print axioms OWF.Univ.universal
+#print axioms OWF.Univ.universal_poly
+#print axioms OWF.Univ.reduce
+#print axioms OWF.Univ.security_iff
+#print axioms OWF.Univ.universal_iff
+#print axioms OWF.Univ.universal_local
+#print axioms OWF.Univ.local_menu
+#print axioms OWF.Amp.batch
+#print axioms OWF.Amp.attack
+#print axioms OWF.Amp.repeat_attack
+#print axioms OWF.Amp.hard_set
+#print axioms OWF.Amp.amplify
+#print axioms OWF.Amp.weak_iff
+#print axioms OWF.Amp.universal_half_iff
+#print axioms OWF.Amp.any_iff_half
+#print axioms OWF.Univ.poly_solver
+#print axioms OWF.Univ.dominates
+#print axioms OWF.Univ.threshold
+#print axioms OWF.Univ.fixed_clocks
+#print axioms OWF.Univ.divergence_iff
+#print axioms OWF.Univ.eventually_above_two
+#print axioms OWF.Univ.finite_clock_control
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

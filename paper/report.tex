@@ -10,7 +10,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{COMPLEXITY THEORY}\quad / \quad One-way functions}
 \fancyhead[R]{\sffamily\footnotesize\color{sea}LEAN 4.19.0}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint\quad $\cdot$\quad 12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 2\quad $\cdot$\quad 12 December 2026}
 \fancyfoot[R]{\sffamily\small\color{ink}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.35pt}
 \setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
@@ -35,14 +35,14 @@
 \vspace{6pt}
 {\sffamily\bfseries\fontsize{27}{31}\selectfont\color{ink}One-way functions and\\the uniformity gap\par}
 \vspace{4pt}
-{\large A Lean investigation of inversion, finite tests and oracle access\par}
+{\large A universal candidate and a reduction to integer counts in Lean\par}
 \vspace{7pt}
-\note{\textbf{Status.} This report gives no unconditional proof that cryptographic one-way functions exist. Its main result about finite tests explains how efficient programs can meet the inversion bounds up to any chosen length even when every one of those programs is its own inverse.}
+\note{\textbf{Status.} Existence remains open. In the specified model, Lean verifies that one-way functions exist exactly when an explicit computable integer sequence $T(n)$ tends to infinity. The proof gives $T(n)>2$ eventually and explains why that bound does not settle divergence.}
 
 \sub{The question}
 Can one fixed, publicly specified polynomial-time algorithm compute a function that is hard to invert on random inputs? Given the output, the attacker may return any valid preimage. Both the attacker and the function are algorithms available for all input lengths. This last condition matters even if every calculation at a particular length is exact.
 
-\sub{Four results checked in Lean}
+\sub{Results checked in Lean}
 \renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\linewidth}{@{}p{30mm}Xr@{}}
 \toprule
@@ -52,13 +52,13 @@ Local queries&For an explicit permutation, an attacker reading at most $q$ coord
 Diagonalization&A computable permutation defeats every attacker in the specified polynomial model. The permutation itself provably lies outside that model.&4\\
 Finite lengths&One set of security thresholds works for arbitrarily long finite ranges with varying efficient programs. A uniform bound on their program indices would resolve the existence question in this model.&5\\
 Oracle access&For every fixed countable list of polynomial-query strategies there is one length-doubling oracle that defeats all of them, even with cross-length queries.&6\\
+Universal map&A fixed efficient map $U$ is one-way exactly when any one-way function exists in the model.&8--9\\
+Amplification&A common inverse-polynomial failure rate suffices for existence. A bounded search converts the resulting criterion to divergence of $T$.&10--11\\
+Control test&Any fixed number of initial search budgets can fail even on a function with an easy inverse.&12\\
 \bottomrule
 \end{tabularx}
 
-\sub{What the files certify}
-The Lean library uses finite counts throughout. Page 2 defines its computation model. Pages 7--8 connect the results to conditional constructions, complexity separations and prior work. No claim of historical priority is made for these arguments.
-
-\lean{\code{OWF.ExistsOWF} is the open proposition. \code{OWF.two_boundaries} proves that each of its two requirements can hold separately.}
+\lean{\code{OWF.Univ.divergence_iff} gives the equivalence. \code{OWF.ExistsOWF} is the open proposition. The model is defined on page 2.}
 \newpage
 \head{02}{The experiment and its cost model}
 Choose $X$ uniformly from $\bits^n$ and, independently, choose $R$ uniformly from $\bits^{(n+2)^k}$. Give the deterministic attack program $A$ the triple $(1^n,f(X),R)$. Write $Z$ for its output. The success probability is
@@ -206,7 +206,128 @@ where both tests also use independent uniform tapes. Lean checks the count inequ
 
 \lean{\code{OneWay.prefix_separation}, \code{existsOWF_ne}, \code{Secure.negligible_collisions}, \code{Secure.negligible_fibers}, \code{Secure.superpolynomial_range}, \code{Generator.oneWay}.}
 \newpage
-\head{08}{Verification and research context}
+\head{08}{A clocked interpreter for the entire algebra}
+A universal candidate must evaluate many different programs in one fixed polynomial time bound. The list used on page 4 is inadequate for this purpose. Its uncertified programs could consume unbounded amounts of time relative to that budget.
+
+\sub{A finite evaluator}
+Encode the pair $(a,b)$ of strings by $J(a,b)=1^{|a|}0ab$. The first delimiter gives the length of the left field. Both projections are polynomial programs. This asymmetric encoding matters because repeated prepending adds $2|a|+1$ bits, irrespective of the length of the existing right field.
+
+List binary strings by length and then little-endian value, starting with the empty word. The function $\mathrm{code}(i)$ is computable in polynomial time given $1^i$. It covers all possible bytecode strings. A machine configuration is $J(C,J(v,s))$, containing pending code, a top value and a residual stack. A single transition implements a finite list of operations, including stack manipulation, conditional control flow, loop entry and return. Empty code leaves the state unchanged.
+
+Define $E(n,i,x)$ by starting the machine with $\mathrm{code}(i)$, top value $x$ and empty residual stack. Truncate the initial configuration to $n$ bits, run exactly $n$ transitions, truncating after each, and return the top field truncated to $n$ bits. This is defined on malformed programs as well. Both numeric arguments are in unary.
+
+\note{\textbf{Compiler theorem.} The evaluator belongs to $\Poly$. For each $f\in\Poly$ on strings, there are fixed $i,t$ such that
+\[
+    \forall x\ \forall n\ge (|x|+2)^t,\qquad E(n,i,x)=f(x).
+\]}
+
+\sub{Proof invariant}
+Induct on the derivation of the program in $\Poly$. For any fixed continuation $K$, the generated code transforms the encoded argument at the top of the stack into the encoded result, leaving the rest of the stack intact and handing control to $K$. Bound the number of steps by $p(m)$ and each configuration length by $p(m)+|s|$, where $m$ bounds the encoded argument length. Each such $p$ is dominated by a fixed power of $m+2$.
+
+For pairing, duplicate the input and compute the two components with a swap between them. For a loop, save the remaining ticks, original input and return code. Each return removes that frame. The register cap bounds the size of the argument passed to each body invocation. Polynomial bounds therefore compose, and the loop time is bounded by the number of ticks times a polynomial per iteration, plus setup. Taking the empty continuation proves the displayed result.
+
+\lean{\code{codeAt_surj}, \code{VM.poly_vmStep}, \code{VM.Compiles.iter}, \code{VM.compile}, \code{VM.poly_eval}, \code{VM.eval_complete}.}
+\newpage
+\head{09}{One explicit candidate}
+This is a variant of the universal construction associated with Levin. Its input locations, packaging and clock are fixed by the accompanying Lean program.
+
+\sub{Constructing the function}
+For $i,j<n$ set $p=(i+j)^2+i$. Take the slice of the input beginning at position $p^2$ of length $j$, stopping at the end of the input. Call it $X_{ij}$. Distinct pairs give distinct $p$ and the intervals are disjoint since $p^2+j\le(p+1)^2$. At input length $n$ the function $U$ packs the following $n^2$ fields, using $J$ from page 8 to prepend each new field in row-major order.
+\[
+                    E(n,i,X_{ij}),\qquad 0\le i,j<n.
+\]
+The output length is between $n^2$ and $n^2(2n+1)$. Both bounded loops use polynomial space for their accumulating strings. The complete evaluation belongs to $\Poly$.
+
+\note{\textbf{Theorem.} $U$ is one-way if and only if some one-way function exists in the model. In particular, the sole missing property of this particular candidate is its inversion hardness.}
+
+\sub{From an inverter for the product to an inverter for one row}
+Suppose $f$ is one-way. Take its compiler index $i$ and exponent $t$. Put $e=t+8$. For sufficiently large $m$ and each $n$ with
+\[
+                (m+2)^e\le n\le(m+3)^e,
+\]
+the entire $(i,m)$ slice fits, because its right endpoint is at most $(m+2)^8$ once $m\ge i$. The interpreter on that slice computes $f$ exactly.
+
+Given $f(x)$ for uniform $x$ of length $m$, generate independent random prefix and suffix strings of the required lengths. Insert a dummy block of $m$ ones. Compute the product with the $(i,m)$ field replaced by $f(x)$. Disjointness gives the exact challenge distribution. If the product inverter succeeds, its returned string has length $n$. Equality of the packed outputs forces equality of the designated fields. The returned slice is therefore a preimage of $f(x)$.
+
+One uniform inverter tries all lengths through $(m+3)^e$ with a shared tape and keeps a verified answer. For any one trial its prefix, suffix and inverter coins are independent uniform substrings. No independence between trials is needed. Its success dominates the product inverter at every $n$ in the displayed interval. Consecutive intervals cover every sufficiently large length. Since $n^d\le m^{2ed}$ eventually, negligible success transfers. Conversely, $U$ itself is an efficient witness if secure.
+
+\lean{\code{Univ.universal}, \code{Univ.universal_poly}, \code{slice_transfer_scaled}, \code{Univ.reduce}, \code{Univ.security_iff}.}
+\newpage
+\head{10}{Amplifying an inverse-polynomial failure rate}
+Call $f$ weakly hard with exponent $w$ if every efficient attack, with each fixed polynomial tape length, fails with probability at least $m^{-w}$ for all sufficiently large $m$. The exponent is common to all attacks.
+
+\note{\textbf{Direct-product theorem.} If $f$ is efficient and weakly hard, a polynomial-time function built from independent copies of $f$ has negligible inversion success.}
+
+For input length $n$, take the unique $m$ with $m^{w+2}\le n<(m+1)^{w+2}$. Split the first $m^{w+2}$ bits into $t=m^{w+1}$ blocks of $m$ bits. Pack the $t$ outputs of $f$ with self-delimiting boundaries and ignore the remaining input bits. A bounded scan computes $m$ in unary. Packing works even when output lengths depend on input contents.
+
+\sub{A hard set for each attack}
+Fix a product inverter $A$. Build $B$ for a single challenge by trying every compatible product length and every block position. Insert the supplied output in that position, computing the other outputs from independent uniform blocks. Verify any extracted preimage before keeping it. The loops can reuse a single sufficiently long tape. For each fixed trial the distribution agrees with a genuine product experiment, including padding and coins.
+
+Fix an arbitrary degree $J$. Let $S$ be the set of $m$-bit inputs on which $B$ has conditional success at most $m^{-J}$ over its coins. Eventually
+\[
+                 \pr[X\in S]\ge \frac{1}{2m^w}.
+\]
+Indeed, run $B$ independently $(m+2)^{J+1}$ times, retaining a valid answer. On the complement of $S$ this fails with probability at most $1/(2m^w)$ eventually. The total failure probability must be at least $m^{-w}$ by the hypothesis applied to the repeated algorithm. This proves the claim. The set is used for counting and need not be efficiently recognizable.
+
+\sub{Counting product successes}
+For the product inverter to win, either every block avoids $S$, or it wins with some specified block in $S$. The second event for any one position has probability at most $m^{-J}$ by the exact embedding. Thus
+\[
+    \Adv_{\rm batch}\le (1-1/(2m^w))^{m^{w+1}} + m^{w+1-J}.
+\]
+Only the input blocks in the first term require independence. For degree $d$ take $D=2(w+2)d$ and $J=1+D+w+1$. The first term is eventually below $1/(2m^D)$, the second at most that, and $n^d\le m^D$ eventually. Lean proves these estimates by integer counts and powers.
+
+\lean{\code{Amp.attack}, \code{Amp.repeat_attack}, \code{Amp.hard_set}, \code{Amp.rare_slice}, \code{Amp.amplify}, \code{Amp.weak_iff}.}
+\newpage
+\head{11}{An explicit integer sequence}
+Theorems on pages 9 and 10 imply that existence is equivalent to every efficient attack on $U$ eventually succeeding with probability at most $1/2$. If this bound holds then $U$ is weakly hard with $w=1$ for $n\ge2$, and amplification applies. The reverse direction follows from security of $U$. This still quantifies over programs. The next reduction removes that quantifier.
+
+\sub{A concrete search for each exponent}
+At length $n$ let $b=(n+2)^c$. The search $S_c$ receives the challenge $y$, the unary parameter and $b$ uniformly random bits. For each tape prefix $r$ of length $0$ through $b$ and program index $0\le i\le n$, try the string
+\[
+                E\big(b,i,J(1^n,J(y,r))\big).
+\]
+Keep only answers of length $n$ whose evaluation under $U$ equals $y$. A search with no successes returns the empty word. The budget $b$ limits each simulation, including its state size. The total search time also includes both loops and verification. For every fixed $c$, this procedure belongs to $\Poly$.
+
+Given a particular efficient attack $A$ with exponent $k$, compile its input-decoding wrapper to program $i$. The encoded request with a tape of length $(n+2)^k$ has polynomial length by the output bound for $U$. Choose a fixed $c\ge k$ paying for simulation on that entire request. For every $n\ge i$ the trials include that exact program and prefix. Every winning tape of $A$ remains a win for $S_c$ on \emph{every} extension. Counting all extensions gives the same or higher success probability, with no loss for guessing the index.
+
+\sub{Eliminating the last program variable}
+Define $T(n)$ as the first exponent in $0,\ldots,n$ for which $S_c$ wins strictly more than half the trials, returning $n+1$ if none does. The comparison enumerates all inputs and tapes. It uses no oracle and may take extraordinary time.
+
+\note{\textbf{Theorem.}\qquad $\displaystyle \exists f,\ \Poly(f)\land\Sec(f)
+ \quad\Longleftrightarrow\quad
+ \forall B\ \exists N\ \forall n\ge N,\quad T(n)>B.$}
+
+For fixed $B$ and $n\ge B$, the right-hand inequality says exactly that every exponent through $B$ passes the half-success bound. If each fixed exponent eventually passes, take the maximum of finitely many thresholds. Conversely, divergence implies the bound separately for each exponent and the compiler argument transfers it to every attack.
+
+\textbf{Open step.} No proof that $T$ tends to infinity is given. Unboundedness on a subsequence would be insufficient. The equivalence does not require $T$ to be monotone.
+
+\lean{\code{Amp.universal_half_iff}, \code{Univ.poly_solver}, \code{Univ.dominates}, \code{Univ.threshold}, \code{Univ.divergence_iff}.}
+\newpage
+\head{12}{Lower bounds and a control experiment}
+\sub{Local attacks on the universal candidate}
+Apply the compiler to $D$ from page 3. Obtain a fixed row $i$ and exponent $t$ and put $e=t+8$. For all sufficiently large $n$, choose $m$ with $(m+2)^e\le n<(m+3)^e$. Hold all input bits outside the $(i,m)$ slice fixed. The output of $U$ then has the form
+\[
+                         a\,D(x)\,b,
+\]
+where $x$ is that slice and $a,b$ are fixed strings. The target field always has the same length. Its length header and every other field therefore stay fixed. Every valid product preimage recovers $x$, since $D$ is injective.
+
+A decision tree on this embedded string can answer any probe outside the field by a constant and every other probe by one read of $D(x)$. Consequently, if each answer coordinate has query depth $q$, the probability of success is at most
+\[
+                    2^{-\lfloor(m+q)/(2q+1)\rfloor}.
+\]
+This holds after averaging over the other input bits and random tapes. In particular, $q^{4e}\le n$ implies $q^2\le m$ eventually, giving negligible success. The conclusion survives arbitrary selection among polynomially many such attacks at each length by a union bound. General polynomial-time algorithms can read the whole output.
+
+\sub{What the first three budgets establish}
+The candidate contains $n^2$ fields, each with a delimiter. Hence $|U(x)|\ge n^2$. For $n\ge4$ and $c\le2$, the encoded request on page 11 has length at least $(n+2)^c$. In the machine's initial state the request is itself preceded by a unary length field. Truncation to the budget occurs before the first request data bit. Thus each simulated program returns a candidate independent of the challenge and tape. The verifier can still inspect the challenge, but its successful answer must lie in a fixed list of at most $n+1$ strings.
+
+The local bound applied to this list of constant guesses proves negligible success. In particular, \textbf{$T(n)>2$ eventually}. This inequality depends on the encoding.
+
+\sub{Why this argument stops}
+Fix any $K$. The function $x\mapsto 1^{(n+2)^K}x$ is efficiently inverted by stripping its known prefix. For this function the same searches with their verifier changed to the new function have success at most $(n+1)2^{-n}$ for every $c\le K$ and $n>0$. The length header hides the request again, and each fixed guess can win on at most one input. Thus any prescribed finite initial segment of this test can be defeated by padding an easy function.
+
+\lean{\code{Univ.universal_local}, \code{Univ.local_menu}, \code{Univ.eventually_above_two}, \code{Univ.finite_clock_control}.}
+\newpage
+\head{13}{Verification and research context}
 \sub{Reproducing the check}
 The source archive pins Lean 4.19.0 and uses its bundled libraries. There is no Mathlib dependency. In the extracted project run
 \begin{verbatim}
@@ -221,8 +342,9 @@ The script builds the library and runs \code{Audit.lean}. That file prints the o
 
 \textbf{Independent Lean work.} The external \href{https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/LiuPass.lean}{Cslib Frontier development} includes a formal Liu--Pass equivalence. Its source was inspected separately. It was neither imported nor rebuilt here. The archive's \code{LITERATURE.md} records versioned links and specific issues with two proposed unconditional arguments. That review is selective.
 
-\sub{An actionable next question}
-Can a public evaluation program meet the bounds of page 5 with a horizon-independent description? Any attempted proof by compactness should specify the finite set of possible evaluator codes before taking the limit. Any reduction from a hard decision problem should quantify its error over random instances, since failure on a sparse exceptional set gives no useful inversion bound.
+\textbf{Amplification.} The direct-product approach goes back to Yao, \href{https://doi.org/10.1109/SFCS.1982.45}{\emph{Theory and application of trapdoor functions}} (1982). A separate Lean development is available in \href{https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/Amplification.lean}{Cslib Frontier}. Page 10 describes this project's proof with explicit treatment of every input length.
+
+\textbf{Universal construction.} See Levin, \href{https://doi.org/10.1007/BF02579323}{\emph{One-way functions and pseudorandom generators}} (1987), and his \href{https://arxiv.org/pdf/cs/0012023v5}{discussion in Section 4.3}. The \href{https://www.cs.princeton.edu/courses/archive/spr08/cos598D/cryptochap.pdf#page=8}{Arora--Barak chapter draft, Section 9.2.1}, describes a product over programs. The layout here is a variant. The classical background and further sources are recorded in \code{LITERATURE.md}. No claim of historical priority is made.
 
 \note{\textbf{Conclusion.} The Lean library certifies the stated partial results. The proposition \code{OWF.ExistsOWF} has no proof in this project.}
 \end{document}

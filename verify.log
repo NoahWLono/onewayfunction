@@ -1,34 +1,66 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-✔ [2/32] Built OWF.Basic
-✔ [3/32] Built OWF.Asymptotic
-✔ [4/32] Built OWF.Counting
-✔ [5/32] Built OWF.Poly
-✔ [6/32] Built OWF.Fourier
-✔ [7/32] Built OWF.Security
-✔ [8/32] Built OWF.Separation
-✔ [9/32] Built OWF.Collision
-✔ [10/32] Built OWF.Tag
-✔ [11/32] Built OWF.Generator
-✔ [12/32] Built OWF.Growth
-✔ [13/32] Built OWF.Mask
-✔ [14/32] Built OWF.Difference
-✔ [15/32] Built OWF.Simultaneous
-✔ [16/32] Built OWF.Resample
-✔ [17/32] Built OWF.Diagonal
-✔ [18/32] Built OWF.Tree
-✔ [19/32] Built OWF.Probes
-✔ [20/32] Built OWF.Agreement
-✔ [21/32] Built OWF.Enumeration
-✔ [22/32] Built OWF.Compact
-✔ [23/32] Built OWF.OracleBound
-✔ [24/32] Built OWF.Sharp
-✔ [25/32] Built OWF.Local
-✔ [26/32] Built OWF.Oracle
-✔ [27/32] Built OWF.Threshold
-✔ [28/32] Built OWF.Boundary
-✔ [29/32] Built OWF.Exclusion
-✔ [30/32] Built OWF.Windows
-✔ [31/32] Built OWF
+✔ [2/64] Built OWF.Basic
+✔ [3/64] Built OWF.Asymptotic
+✔ [4/64] Built OWF.Counting
+✔ [5/64] Built OWF.Poly
+✔ [6/64] Built OWF.Fourier
+✔ [7/64] Built OWF.WDecay
+✔ [8/64] Built OWF.Security
+✔ [9/64] Built OWF.UArith
+✔ [10/64] Built OWF.Tag
+✔ [11/64] Built OWF.Codec
+✔ [12/64] Built OWF.Growth
+✔ [13/64] Built OWF.UTransport
+✔ [14/64] Built OWF.Separation
+✔ [15/64] Built OWF.Collision
+✔ [16/64] Built OWF.Mask
+✔ [17/64] Built OWF.Generator
+✔ [18/64] Built OWF.Difference
+✔ [19/64] Built OWF.WBlocks
+✔ [20/64] Built OWF.USearch
+✔ [21/64] Built OWF.UEnum
+✔ [22/64] Built OWF.UProduct
+✔ [23/64] Built OWF.Simultaneous
+✔ [24/64] Built OWF.UCount
+✔ [25/64] Built OWF.UMachine
+✔ [26/64] Built OWF.Enumeration
+✔ [27/64] Built OWF.Resample
+✔ [28/64] Built OWF.WProduct
+✔ [29/64] Built OWF.Diagonal
+✔ [30/64] Built OWF.Probes
+✔ [31/64] Built OWF.WRepeat
+✔ [32/64] Built OWF.USlice
+✔ [33/64] Built OWF.PrefixTape
+✔ [34/64] Built OWF.Tree
+✔ [35/64] Built OWF.Compact
+✔ [36/64] Built OWF.WAvoid
+✔ [37/64] Built OWF.UTrace
+✔ [38/64] Built OWF.WAttack
+✔ [39/64] Built OWF.Agreement
+✔ [40/64] Built OWF.WSliceCount
+✔ [41/64] Built OWF.Sharp
+✔ [42/64] Built OWF.WHard
+✔ [43/64] Built OWF.WUnion
+✔ [44/64] Built OWF.Local
+✔ [45/64] Built OWF.OracleBound
+✔ [46/64] Built OWF.UEval
+✔ [47/64] Built OWF.ULocalReads
+✔ [48/64] Built OWF.ULocalCount
+✔ [49/64] Built OWF.Oracle
+✔ [50/64] Built OWF.Threshold
+✔ [51/64] Built OWF.Boundary
+✔ [52/64] Built OWF.Exclusion
+✔ [53/64] Built OWF.Windows
+✔ [54/64] Built OWF.ULoop
+✔ [55/64] Built OWF.UCompiler
+✔ [56/64] Built OWF.Universal
+✔ [57/64] Built OWF.Amplify
+✔ [58/64] Built OWF.ULocal
+✔ [59/64] Built OWF.Scalar
+✔ [60/64] Built OWF.ShortList
+✔ [61/64] Built OWF.FirstClocks
+✔ [62/64] Built OWF.Padding
+✔ [63/64] Built OWF
 Build completed successfully.
 def OWF.Secure : (Bits → Bits) → Prop :=
 fun f => ∀ (A : Attack), Poly A → ∀ (k d : Nat), ∃ N, ∀ (n : Nat), N ≤ n → n ^ d * successes f A k n < trials k n
@@ -64,4 +96,35 @@ def OWF.Windows.BoundedWindows : Prop :=
 'OWF.Secure.superpolynomial_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OWF.OneWay.prefix_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OWF.existsOWF_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
-Audited 585 library theorem declarations (including generated names). Axioms: [propext, Quot.sound, Classical.choice]
+def OWF.Univ.threshold : Nat → Nat :=
+fun n =>
+  (List.find? (fun c => decide (trials c n < 2 * successes Univ.universal (Univ.solver c) c n))
+        (List.range (n + 1))).getD
+    (n + 1)
+OWF.Univ.divergence_iff : (∀ (b : Nat), ∃ N, ∀ (n : Nat), N ≤ n → b < Univ.threshold n) ↔ ExistsOWF
+'OWF.VM.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.VM.poly_eval' depends on axioms: [propext, Quot.sound]
+'OWF.VM.eval_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.universal' does not depend on any axioms
+'OWF.Univ.universal_poly' depends on axioms: [propext, Quot.sound]
+'OWF.Univ.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.security_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.universal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.universal_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.local_menu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.batch' does not depend on any axioms
+'OWF.Amp.attack' depends on axioms: [propext, Quot.sound]
+'OWF.Amp.repeat_attack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.hard_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.amplify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.weak_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.universal_half_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Amp.any_iff_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.poly_solver' depends on axioms: [propext, Quot.sound]
+'OWF.Univ.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.threshold' does not depend on any axioms
+'OWF.Univ.fixed_clocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.divergence_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.eventually_above_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Univ.finite_clock_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 1194 library theorem declarations (including generated names). Axioms: [propext, Quot.sound, Classical.choice]
