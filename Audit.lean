@@ -61,6 +61,46 @@ open OWF
 #print axioms OWF.Univ.eventually_above_two
 #print axioms OWF.Univ.finite_clock_control
 
+#print OWF.TM.Computes
+#print OWF.TM.EfficientAttack
+#print OWF.TM.Secure
+#print OWF.TM.OneWay
+#print OWF.TM.ExistsOWF
+#check OWF.TM.computes_iff
+#check OWF.TM.divergence_iff
+#check OWF.TM.separation
+#check OWF.Univ.prefix_peaks_iff
+#check OWF.Univ.regularity
+#check OWF.Keys.rows_iff
+#print axioms OWF.Stacks.compile_two
+#print axioms OWF.Stacks.builds_of_poly
+#print axioms OWF.TM.to_poly
+#print axioms OWF.TM.of_poly
+#print axioms OWF.TM.computes_iff
+#print axioms OWF.TM.attack_iff
+#print axioms OWF.variableSecure_iff
+#print axioms OWF.TM.existence_iff
+#print axioms OWF.TM.universal_computes
+#print axioms OWF.TM.universal_iff
+#print axioms OWF.TM.machine_strict
+#print axioms OWF.TM.separation
+#print axioms OWF.TM.divergence_iff
+#print axioms OWF.TM.common_bands_iff
+#print axioms OWF.TM.band_peaks_iff
+#print axioms OWF.Univ.prefix_peaks_iff
+#print axioms OWF.Univ.regularity
+#print axioms OWF.Univ.Control.counterexample
+#print axioms OWF.Keys.hard_keys_iff
+#print axioms OWF.Keys.family
+#print axioms OWF.Keys.hasHardRow
+#print axioms OWF.Keys.dominates
+#print axioms OWF.Keys.schedule_of_oneWay
+#print axioms OWF.Keys.rows_iff
+
+#print axioms OWF.Keys.small_prefix_perfect
+#print axioms OWF.Keys.window_iff
+#check OWF.Keys.window_iff
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

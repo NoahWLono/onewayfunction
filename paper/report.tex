@@ -10,7 +10,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{COMPLEXITY THEORY}\quad / \quad One-way functions}
 \fancyhead[R]{\sffamily\footnotesize\color{sea}LEAN 4.19.0}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 2\quad $\cdot$\quad 12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 3\quad $\cdot$\quad 12 December 2026}
 \fancyfoot[R]{\sffamily\small\color{ink}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.35pt}
 \setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
@@ -35,30 +35,33 @@
 \vspace{6pt}
 {\sffamily\bfseries\fontsize{27}{31}\selectfont\color{ink}One-way functions and\\the uniformity gap\par}
 \vspace{4pt}
-{\large A universal candidate and a reduction to integer counts in Lean\par}
+{\large Machine equivalence and finite inversion tests in Lean\par}
 \vspace{7pt}
-\note{\textbf{Status.} Existence remains open. In the specified model, Lean verifies that one-way functions exist exactly when an explicit computable integer sequence $T(n)$ tends to infinity. The proof gives $T(n)>2$ eventually and explains why that bound does not settle divergence.}
+\note{\textbf{Status.} Existence remains open. Lean verifies that one-way functions exist for uniform polynomial-time tape machines exactly when a computable integer sequence $T(n)$ tends to infinity. An equivalent finite test allows the candidate program to vary with length. Neither lower bound is proved.}
 
 \sub{The question}
 Can one fixed, publicly specified polynomial-time algorithm compute a function that is hard to invert on random inputs? Given the output, the attacker may return any valid preimage. Both the attacker and the function are algorithms available for all input lengths. This last condition matters even if every calculation at a particular length is exact.
 
 \sub{Results checked in Lean}
-\renewcommand{\arraystretch}{1.24}
+\renewcommand{\arraystretch}{1.16}
 \begin{tabularx}{\linewidth}{@{}p{30mm}Xr@{}}
 \toprule
 \textbf{Setting}&\textbf{Conclusion}&\textbf{Page}\\
 \midrule
 Local queries&For an explicit permutation, an attacker reading at most $q$ coordinates per answer bit has optimal success $2^{-\lfloor(n+q)/(2q+1)\rfloor}$. An unrestricted linear scan inverts it.&3\\
-Diagonalization&A computable permutation defeats every attacker in the specified polynomial model. The permutation itself provably lies outside that model.&4\\
-Finite lengths&One set of security thresholds works for arbitrarily long finite ranges with varying efficient programs. A uniform bound on their program indices would resolve the existence question in this model.&5\\
+Diagonalization&A computable permutation defeats all efficient attackers but provably lacks an efficient evaluator.&4\\
+Finite lengths&Efficient programs can satisfy arbitrarily long finite tests. A uniform bound on their program indices would resolve existence.&5\\
 Oracle access&For every fixed countable list of polynomial-query strategies there is one length-doubling oracle that defeats all of them, even with cross-length queries.&6\\
-Universal map&A fixed efficient map $U$ is one-way exactly when any one-way function exists in the model.&8--9\\
+Universal map&A fixed efficient map $U$ is one-way exactly when one-way functions exist.&8--9\\
 Amplification&A common inverse-polynomial failure rate suffices for existence. A bounded search converts the resulting criterion to divergence of $T$.&10--11\\
-Control test&Any fixed number of initial search budgets can fail even on a function with an easy inverse.&12\\
+Control test&An easy function defeats any fixed initial set of budgets.&12\\
+Tape machines&Two simulations identify the efficient programs. The proof transfers to arbitrary preimage lengths.&13\\
+Length intervals&Nonexistence forces simultaneous inversion on long intervals. The maximum budget to date gives another equivalent test.&14--15\\
+Public keys&A short key may depend on both attack and length. A finite test specifies the remaining lower bound.&16--17\\
 \bottomrule
 \end{tabularx}
 
-\lean{\code{OWF.Univ.divergence_iff} gives the equivalence. \code{OWF.ExistsOWF} is the open proposition. The model is defined on page 2.}
+\lean{\code{OWF.TM.divergence_iff} and \code{OWF.Keys.window_iff} are equivalences. The open target is \code{OWF.TM.ExistsOWF}.}
 \newpage
 \head{02}{The experiment and its cost model}
 Choose $X$ uniformly from $\bits^n$ and, independently, choose $R$ uniformly from $\bits^{(n+2)^k}$. Give the deterministic attack program $A$ the triple $(1^n,f(X),R)$. Write $Z$ for its output. The success probability is
@@ -80,7 +83,7 @@ In the version allowing preimages of any length, set $g(x)=1^{|x|}0\,f(x)$. The 
 \sub{Which programs count as efficient?}
 The inductive algebra $\Poly$ uses binary strings, flags and pairs. It allows projections, composition, pairing, constants, branching, equality, concatenation, unary length, taking or dropping a prefix, and producing a unary string of product length. A loop keeps the input fixed and updates a string register. Separate programs on the original input give the initial state, iteration count and size cap. Every intermediate state must satisfy the cap.
 
-The structural charge of a call includes its input and output weights and all executed subcalls. A string weighs its length plus two, a flag weighs two, and pair weights add. Induction gives a fixed power of input weight bounding the total charge. In the loop case the cap bounds the size of each step input and the tick program bounds the number of steps. The library proves this cost statement internally. Equivalence to a conventional Turing-machine formalization has not been checked.
+The structural charge of a call includes its input and output weights and all executed subcalls. A string weighs its length plus two, a flag weighs two, and pair weights add. Induction gives a fixed power of input weight bounding the total charge. In the loop case the cap bounds the size of each step input and the tick program bounds the number of steps. Page 13 shows that the algebra captures exactly the functions computed in polynomial time on a concrete multitape Turing machine.
 
 \lean{\code{Secure}, \code{existsAnyOWF_iff}, \code{anyOneWay_tag_iff}, \code{Poly.length_bound}, \code{Poly.work_bound}. Names omit the outer \code{OWF} namespace.}
 \newpage
@@ -191,7 +194,7 @@ One can add all ordinary efficient attacks to the list. One can even add a zero-
 \sub{A decision problem that would have to be hard}
 For efficient $f$, consider the language of triples $(u,y,p)$ for which there is a string $x$ of length $|u|$ with $f(x)=y$ and prefix $p$. A verifier checks the value and prefix directly. Suppose a polynomial program decides this language. Start from the empty prefix on a valid challenge. At each step append zero if that longer prefix is feasible, and one otherwise. A feasible prefix of length less than $n$ has at least one feasible extension. After $n$ steps the entire candidate is a valid preimage.
 
-The length of the evolving prefix is at most $n$, providing the loop cap required by the algebra. This yields an efficient perfect inverter. Hence one-wayness implies that this explicit language is in the project's $\mathsf{InNP}$ but outside $\mathsf{InP}$. The decision classes here use triples and certificates of exactly the first field's length. The familiar argument also gives the classical implication from one-way functions to $\mathsf P\ne\mathsf{NP}$. The reverse implication remains unknown.
+The length of the evolving prefix is at most $n$, providing the loop cap required by the algebra. This yields an efficient perfect inverter. Hence one-wayness implies that this explicit language is in the project's $\mathsf{InNP}$ but outside $\mathsf{InP}$. The decision classes here use triples and certificates of exactly the first field's length. Page 13 transfers this implication to polynomial-time machine classes on binary inputs. The reverse implication remains unknown.
 
 \sub{A necessary distributional property}
 Let $X,X'$ be independent uniform $n$-bit inputs. An attack can return a fresh $X'$ by taking $n$ bits of the tape. Consequently $\pr[f(X)=f(X')]$ must be negligible. Each mass $\pr[f(X)=y]$ has square at most that collision probability. Using degree $2d$ in the collision bound shows that the maximum mass is eventually less than $n^{-d}$, uniformly over $y$. Every list covering the image must eventually have more than $n^d$ entries, for each $d$. The identity function illustrates why large image size alone is insufficient.
@@ -299,7 +302,7 @@ Define $T(n)$ as the first exponent in $0,\ldots,n$ for which $S_c$ wins strictl
 
 For fixed $B$ and $n\ge B$, the right-hand inequality says exactly that every exponent through $B$ passes the half-success bound. If each fixed exponent eventually passes, take the maximum of finitely many thresholds. Conversely, divergence implies the bound separately for each exponent and the compiler argument transfers it to every attack.
 
-\textbf{Open step.} No proof that $T$ tends to infinity is given. Unboundedness on a subsequence would be insufficient. The equivalence does not require $T$ to be monotone.
+\textbf{Open step.} No proof that $T$ tends to infinity is given. Page 15 tests what follows from unbounded peaks. The equivalence does not require $T$ to be monotone.
 
 \lean{\code{Amp.universal_half_iff}, \code{Univ.poly_solver}, \code{Univ.dominates}, \code{Univ.threshold}, \code{Univ.divergence_iff}.}
 \newpage
@@ -327,7 +330,148 @@ Fix any $K$. The function $x\mapsto 1^{(n+2)^K}x$ is efficiently inverted by str
 
 \lean{\code{Univ.universal_local}, \code{Univ.local_menu}, \code{Univ.eventually_above_two}, \code{Univ.finite_clock_control}.}
 \newpage
-\head{13}{Verification and research context}
+\head{13}{A finite-control Turing machine}
+\note{\textbf{Machine theorem.} For every binary word function $f$, a polynomial-time tape machine computes $f$ exactly when $f\in\Poly$. Under the uniform random-tape convention, existence with arbitrary preimage lengths is equivalent to the divergence of $T$ on page 11.}
+
+\sub{The program and clock}
+Each program is a finite table of instructions. One instruction can move a head one cell, write a symbol, test a symbol and branch, jump or halt. The symbols are zero, one and blank. Each instruction names a fixed tape, so the program uses finitely many two-way infinite tapes. An address outside the program halts. The input begins under the head on tape zero. Other cells are blank. The output begins at the final head position on tape zero and ends before the first blank. For some fixed $k$ the machine must halt on every $x$ within $(|x|+2)^k$ transitions.
+
+\sub{Simulation in both directions}
+Represent a tape by the finite parts on either side of its head, with implicit blanks beyond them. Store two bits per symbol. A fixed finite list suffices for the tapes used by a program. Its instruction table becomes a finite branch program in $\Poly$. After $t$ transitions a tape stores at most $|x|+t$ symbols. The program counter has a constant bound depending on the table. These give a polynomial register cap for simulating the full clock. Halted configurations remain stationary.
+
+In the reverse direction a compiler sends each algebra operation to a program on binary stacks. Its invariant specifies the encoded output, empty scratch stacks and a common polynomial bound on output length and running time. Lifting a subprogram by one stack leaves a saved value untouched. A loop keeps the remaining ticks, original input and accumulator on three stacks. It removes one tick and feeds a fresh pair of input and accumulator to the body. The certified cap bounds each such pair. A push moves left and writes. A pop erases and moves right. The compiled tape program takes at most twice the stack cost.
+
+\sub{Randomness and decision problems}
+The attacker runs on $J(1^n,J(y,r))$. Encoding and decoding preserve its result on every request. Even a polynomial-time allowance $g(1^n,y)$ of fair bits gives the same security definition. A common tape length $L$ suffices on all generated challenges, and every $g$-bit string has exactly $2^{L-g}$ extensions. The attack can decide adaptively how much of the prefix to read.
+
+The machine decision classes use binary inputs, with existential certificates of length at most $(|x|+2)^k$ for $\mathsf{NP}$. If one-way functions exist, the encoded prefix language for $U$ on page 7 lies in $\mathsf{NP}\setminus\mathsf{P}$.
+
+\lean{\code{TM.computes_iff}, \code{Stacks.compile_two}, \code{TM.attack_iff}, \code{variableSecure_iff}, \code{TM.universal_iff}, \code{TM.divergence_iff}, \code{TM.separation}.}
+\newpage
+\head{14}{What nonexistence would imply}
+Let $\mathrm{err}_f(A,k,t)=1-\Adv_f(A,k,t)$ in the same-length experiment. An algorithm for one function could have its best lengths entirely disjoint from those for another function. The universal product makes a simultaneous statement possible.
+
+\note{\textbf{Common intervals.} Nonexistence is equivalent to the following property. For any fixed integers $q,d\ge1$ and finite family of efficient functions $f$, there are fixed efficient attacks $B_f$ and tape exponents $l_f$ such that for arbitrarily large $m$,
+\[
+ \mathrm{err}_f(B_f,l_f,t)<t^{-d}
+ \qquad\text{for every member } f\text{ and every }m\le t\le m^q .
+\]
+The attacks and exponents may depend on the family, $q$ and $d$.}
+
+\sub{A single successful length supplies an entire interval}
+If no one-way function exists, $U$ cannot be weakly hard for any degree $d$. Thus some attack $A$ with some tape exponent $k$ has error below $n^{-d}$ at arbitrarily large $n$. For each $f$, the slice argument on page 9 needs a lower bound $(t+2)^{p_f}\le n$ for the field to fit and compute $f$. The upper bound on $n$ can be relaxed to $(t+3)^e$ for any fixed $e\ge p_f$ by extending the scan and its tape.
+
+Choose one $p\ge1$ at least as large as every $p_f$, then put $e=(q+1)p$. For a sufficiently large successful $n$, choose $m$ satisfying
+\[
+                 (m+2)^e\le n<(m+3)^e.
+\]
+For $m\le t\le m^q$, the bound $t+2\le(m+2)^{q+1}$ gives
+$(t+2)^p\le n\le(t+3)^e$. Consequently each reduction transfers success at this same $n$ to every $t$ in the interval. Since $t\le n$, the error is below $t^{-d}$. The starts $m$ are unbounded. Conversely, even the singleton family $\{U\}$ with $q=d=1$ would contradict the eventual half-success bound if one-way functions existed.
+
+\sub{One high value per interval}
+The scan on page 11 eventually dominates the fixed attack on $U$. Its exponent $b$ therefore bounds $T(t)$ throughout arbitrarily late intervals. Taking the contrapositive, for any one fixed $q\ge1$ the following is equivalent to existence.
+\[
+  \forall b\ \exists M\ \forall m\ge M\ \exists t\in[m,m^q],\qquad T(t)>b.
+\]
+For example, with $q=2$ one only needs to beat each fixed bound somewhere between $m$ and $m^2$ for every sufficiently large $m$. The length that works can depend on both $m$ and the bound. There is no need for an efficient search for this length. The lower bound itself remains open.
+
+\lean{\code{Univ.near_perfect}, \code{Univ.reduce_wide}, \code{TM.common_bands_iff}, \code{Univ.low_bands}, \code{Univ.band_peaks_iff}.}
+\newpage
+\head{15}{How much can the threshold fall?}
+Put $R(m)=(m+2)^{T(m)}$ and $H(n)=\max_{0\le m\le n}R(m)$. The budget $R$ includes the sentinel value when no clock in the search succeeds.
+
+\note{\textbf{Cumulative criterion.} One-way functions exist exactly when $H$ eventually exceeds every polynomial.
+\[
+       \forall b\ \exists N\ \forall n\ge N,\quad (n+2)^b < H(n).
+\]
+The same maximum can serve many consecutive lengths. An arbitrarily high value at an unspecified later length gives no bound on when that maximum will be reached.}
+
+\sub{Transferring a successful simulation to shorter lengths}
+Suppose an efficient fixed attack on $U$ succeeds with probability above $1/2$ at $n$. For constants $p,C$ depending on the attack and its tape exponent, Lean proves
+\[
+                (m+2)^p\le n\quad\Longrightarrow\quad R(m)\le(n+2)^C.
+\]
+Use the slice reduction with $U$ itself as the embedded program. Search up to the actual tape length so that the same code works for every tape allowance. For $m\le n$ choose an integer $a\ge1$ such that $n+2\le(m+2)^a\le(n+2)^2$. Tape exponent $a(k+2)$ provides the padding and coins needed for the length-$n$ trial. One compiled program suffices for all these allowances. Its required clock exponent is at most a constant times $a$. Raising $m+2$ to that exponent yields the stated polynomial in $n$. Finitely many short lengths are absorbed in $C$.
+
+Choose $s$ with $(s+2)^p\le n<(s+3)^p$. The bound controls every $R(m)$ for $m\le s$ by a polynomial in $s$. Thus arbitrarily late successes of one fixed clock contradict the cumulative criterion. The converse follows by taking $m=n$ when $T$ diverges.
+
+\sub{Testing an inference from isolated high values}
+A version recovering even the simulated clock from its tape proves a uniform inequality for some fixed $p,C\ge1$.
+\[
+   (m+2)^p\le n\quad\Longrightarrow\quad R(m)\le(n+2)^{C(T(n)+1)}.
+\]
+This inequality and unboundedness alone cannot force divergence. An independent numerical sequence $S(n)\le n+1$ satisfies the inequality for all $m\le n$ with $C=1$. It is eventually above two, yet at arbitrarily large $L$ it has $S(L)=3$ and $S(L+1)=L+2$. It holds a budget constant until the index exceeds it, then resets the budget to the sentinel power. Rounding up to an exponent and imposing a floor of three after the first two terms gives $S$.
+
+\lean{\code{Univ.adaptive_bound}, \code{Univ.prefix_peaks_iff}, \code{Univ.regularity}, \code{Univ.Control.spikes_adjacent}, \code{Univ.Control.counterexample}.}
+\newpage
+\head{16}{A hard public key may vary with length}
+Suppose $F(a,x)$ is a single efficient algorithm taking a public key and a secret input. An efficient attacker $B$ is given $(a,1^m,F(a,x),r)$. For a fixed key an answer $z$ wins when $|z|=m$ and $F(a,z)=F(a,x)$.
+
+\note{\textbf{Short-key criterion.} Existence is equivalent to the existence of an efficient $F$ and constants $c,w\in\N$ with the following property. For every efficient $B$ and tape exponent $l$, at every sufficiently large $m$ there is a key $a$ satisfying
+\[
+  2^{|a|}\le m^c,\qquad \mathrm{err}_{F(a,\cdot)}(B(a,\cdot),l,m)\ge m^{-w}.
+\]
+The key can depend on $B,l,m$. No algorithm to find it is required.}
+
+\sub{Obtaining a uniform evaluator}
+For an input of length $n$, put $m=\lfloor\sqrt n\rfloor$. Use its first $m$ bits as $x$. Parse the remaining substring with the total first projection of $J$ to obtain $a$. Return $J(a,F(a,x))$. This packed function is polynomial-time on every input, including malformed headers.
+
+Fix an efficient attack $A$ against this function. Construct $B$ by trying $A$ for every candidate length $n'<(m+1)^2$ on the supplied $J(a,F(a,x))$. Take the first $m$ bits of each proposed answer and retain a verified preimage. The attack uses one sufficiently long tape with the correct prefix for each trial. For the true $n$, equality of packed outputs forces equality of the parsed key and of the $F$-image. A successful trial for $A$ therefore produces a success for $B$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[ink!9] (0,0) rectangle (4.1,.9);
+\fill[sea!18] (4.1,0) rectangle (9.5,.9);
+\fill[black!4] (9.5,0) rectangle (14,.9);
+\draw[ink!55] (0,0) rectangle (14,.9) (4.1,0)--(4.1,.9) (9.5,0)--(9.5,.9);
+\node at (2.05,.45) {$x$};
+\node[sea] at (6.8,.45) {$1^{|a|}\,0\,a$};
+\node at (11.75,.45) {arbitrary padding};
+\node at (2.05,-.35) {$m$ bits};
+\node[sea] at (6.8,-.35) {$2|a|+1$ bits};
+\node at (11.75,-.35) {$n-m-2|a|-1$ bits};
+\end{tikzpicture}
+\end{center}
+\sub{Paying for the public key}
+Choose the key guaranteed for this $B$ at $m$. For sufficiently large $m$ its header $1^{|a|}0a$ fits after the first $m$ bits. The header has probability $2^{-2|a|-1}$, independently of $x$. The unused padding bits are unrestricted. Counting all of them and all tape extensions yields
+\[
+   \mathrm{err}_{\rm packed}(A,k,n)
+       \ \ge\ 2^{-2|a|-1}m^{-w}
+       \ \ge\ n^{-(w+2c+1)}.
+\]
+This gives weak hardness with a fixed exponent, so the amplification on page 10 applies. Conversely a weakly hard function can ignore the key. Allowing arbitrarily long keys would remove the inverse-polynomial guarantee on the header probability.
+
+\lean{\code{Keys.HardKeys}, \code{Keys.packed}, \code{Keys.reduce}, \code{Keys.failure_bound}, \code{Keys.weak_packed}, \code{Keys.hard_keys_iff}.}
+\newpage
+\head{17}{A finite test with a choice of programs}
+At length $n$, consider $0\le i,m\le n$ and the short public key $a=J(1^i,\mathrm{code}(m))$ with $2^{|a|}\le n^2$. For these keys the fixed algorithm on page 16 is
+\[
+             F(a,x)=E(n,i,x_{[0,m)}), \qquad |x|=n.
+\]
+The right-hand side runs one public interpreter program on the first $m$ bits with budget $n$. The algorithm finds $m$ by comparing codes through index $n$. For arbitrary keys it uses total parsing with a default index of zero.
+
+\sub{The test}
+For each $c\le b$ run the verified search from page 11 with budget $(n+2)^c$ and with $a$ prepended to the encoded request via $J$. Verify against $F(a,\cdot)$. Let $D(b,n)$ be true if some eligible pair $(i,m)$ makes \emph{every} one of these searches succeed on at most half the trials. Each evaluation of $D$ involves finite sums of integers.
+
+\note{\textbf{Theorem.} The following statement is equivalent to one-way function existence. Its truth remains open.
+\[
+               \forall b\ \exists N\ \forall n\ge N,\qquad D(b,n).
+\]
+The winning pair may be chosen separately for each $b,n$.}
+
+One fixed exponent eventually covers any particular efficient keyed attack on every eligible key. This follows from the compiler and the uniform key-length bound. Consequently the test implies the short-key criterion with $c=2,w=1$ in the notation of page 16.
+
+Conversely, compile a one-way function to a row $i$ with time exponent $t$. Take any fixed $p>t$ and choose $m$ by $(m+2)^p\le n<(m+3)^p$. The key is eventually short since $2^{|\mathrm{code}(m)|}\le m+1$. A successful attack recovers a preimage in the first $m$ bits. Trying every compatible $n$ yields a single attack at length $m$. Hence each of the finitely many searches eventually satisfies the half-success bound for this same choice of $i,m$.
+
+\sub{Where a proof must find hardness}
+For any fixed $d\ge1$ the equivalence survives imposing $n^d<2^m$ and $(m+2)^d\le n$. The upper restriction follows by increasing $p$. For the lower one, a fixed search checks the first $2n^d$ codes padded or truncated to $n$ bits. This covers every possible prefix when $2^m\le n^d$, giving perfect inversion there. Include the exponent for this search when choosing the row.
+
+\sub{The missing estimate}
+No argument here bounds the success of the searches on a suitable row in this range. Counting possible programs alone gives no such bound. A single program can exploit structure shared by many rows, and it receives the public key identifying the row.
+
+\lean{\code{Keys.family_key}, \code{Keys.dominates}, \code{Keys.hasHardRow}, \code{Keys.rows_iff}, \code{Keys.small_prefix_perfect}, \code{Keys.window_iff}.}
+\newpage
+\head{18}{Verification and research context}
 \sub{Reproducing the check}
 The source archive pins Lean 4.19.0 and uses its bundled libraries. There is no Mathlib dependency. In the extracted project run
 \begin{verbatim}
@@ -346,5 +490,5 @@ The script builds the library and runs \code{Audit.lean}. That file prints the o
 
 \textbf{Universal construction.} See Levin, \href{https://doi.org/10.1007/BF02579323}{\emph{One-way functions and pseudorandom generators}} (1987), and his \href{https://arxiv.org/pdf/cs/0012023v5}{discussion in Section 4.3}. The \href{https://www.cs.princeton.edu/courses/archive/spr08/cos598D/cryptochap.pdf#page=8}{Arora--Barak chapter draft, Section 9.2.1}, describes a product over programs. The layout here is a variant. The classical background and further sources are recorded in \code{LITERATURE.md}. No claim of historical priority is made.
 
-\note{\textbf{Conclusion.} The Lean library certifies the stated partial results. The proposition \code{OWF.ExistsOWF} has no proof in this project.}
+\note{\textbf{Conclusion.} The Lean library certifies the stated partial results. Neither \code{OWF.TM.ExistsOWF} nor its negation is proved here.}
 \end{document}

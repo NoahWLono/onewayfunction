@@ -118,7 +118,7 @@ theorem codeAt_poly : Poly (fun x : Bits => codeAt x.length) := by
     (fun x i hi => by rw [eq]; exact Nat.le_trans (codeAt_length_le i) hi)
   simpa only [eq] using h
 
-private theorem codeAt_pair (i : Nat) :
+theorem codeAt_pair (i : Nat) :
     codeAt (i+i+1) = false :: codeAt i ∧ codeAt (i+i+2) = true :: codeAt i := by
   induction i with
   | zero => exact ⟨rfl, rfl⟩
