@@ -1,100 +1,142 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-✔ [2/98] Built OWF.Basic
-✔ [3/98] Built OWF.Asymptotic
-✔ [4/98] Built OWF.Counting
-✔ [5/98] Built OWF.Poly
-✔ [6/98] Built OWF.Tape
-✔ [7/98] Built OWF.Fourier
-✔ [8/98] Built OWF.Stacks
-✔ [9/98] Built OWF.WDecay
-✔ [10/98] Built OWF.TapeBounds
-✔ [11/98] Built OWF.UArith
-✔ [12/98] Built OWF.Codec
-✔ [13/98] Built OWF.Security
-✔ [14/98] Built OWF.WBlocks
-✔ [15/98] Built OWF.StackTape
-✔ [16/98] Built OWF.Growth
-✔ [17/98] Built OWF.StackMoves
-✔ [18/98] Built OWF.UEnum
-✔ [19/98] Built OWF.UProduct
-✔ [20/98] Built OWF.TapeCodec
-✔ [21/98] Built OWF.UTransport
-✔ [22/98] Built OWF.Tag
-✔ [23/98] Built OWF.Separation
-✔ [24/98] Built OWF.Collision
-✔ [25/98] Built OWF.UMachine
-✔ [26/98] Built OWF.Generator
-✔ [27/98] Built OWF.Mask
-✔ [28/98] Built OWF.Difference
-✔ [29/98] Built OWF.StackSlice
-✔ [30/98] Built OWF.StackCompare
-✔ [31/98] Built OWF.StackReorder
-✔ [32/98] Built OWF.StackUnary
-✔ [33/98] Built OWF.StackPairs
-✔ [34/98] Built OWF.WProduct
-✔ [35/98] Built OWF.USearch
-✔ [36/98] Built OWF.Enumeration
-✔ [37/98] Built OWF.USlice
-✔ [38/98] Built OWF.UCount
-✔ [39/98] Built OWF.Simultaneous
-✔ [40/98] Built OWF.UTrace
-✔ [41/98] Built OWF.TapeSim
-✔ [42/98] Built OWF.Resample
-✔ [43/98] Built OWF.WRepeat
-✔ [44/98] Built OWF.WAttack
-✔ [45/98] Built OWF.Probes
-✔ [46/98] Built OWF.Diagonal
-✔ [47/98] Built OWF.PrefixTape
-✔ [48/98] Built OWF.WAvoid
-✔ [49/98] Built OWF.Tree
-✔ [50/98] Built OWF.UEval
-✔ [51/98] Built OWF.Compact
-✔ [52/98] Built OWF.StackCost
-✔ [53/98] Built OWF.WSliceCount
-✔ [54/98] Built OWF.WHard
-✔ [55/98] Built OWF.Agreement
-✔ [56/98] Built OWF.Sharp
-✔ [57/98] Built OWF.WUnion
-✔ [58/98] Built OWF.Local
-✔ [59/98] Built OWF.ULocalCount
-✔ [60/98] Built OWF.OracleBound
-✔ [61/98] Built OWF.StackPrim
-✔ [62/98] Built OWF.StackProduct
-✔ [63/98] Built OWF.ULocalReads
-✔ [64/98] Built OWF.Threshold
-✔ [65/98] Built OWF.Oracle
-✔ [66/98] Built OWF.Boundary
-✔ [67/98] Built OWF.ULoop
-✔ [68/98] Built OWF.StackLoop
-✔ [69/98] Built OWF.TapeEquiv
-✔ [70/98] Built OWF.Exclusion
-✔ [71/98] Built OWF.Windows
-✔ [72/98] Built OWF.UCompiler
-✔ [73/98] Built OWF.Universal
-✔ [74/98] Built OWF.Amplify
-✔ [75/98] Built OWF.ULocal
-✔ [76/98] Built OWF.ShortList
-✔ [77/98] Built OWF.Scalar
-✔ [78/98] Built OWF.KeyDefs
-✔ [79/98] Built OWF.TapeDecision
-✔ [80/98] Built OWF.CoinPrefix
-✔ [81/98] Built OWF.FirstClocks
-✔ [82/98] Built OWF.KeyCount
-✔ [83/98] Built OWF.KeyAttack
-✔ [84/98] Built OWF.KeyIndex
-✔ [85/98] Built OWF.KeySolver
-✔ [86/98] Built OWF.Padding
-✔ [87/98] Built OWF.KeyPacking
-✔ [88/98] Built OWF.KeyRows
-✔ [89/98] Built OWF.Bands
-✔ [90/98] Built OWF.TapeSecurity
-✔ [91/98] Built OWF.KeyCriterion
-✔ [92/98] Built OWF.KeySmall
-✔ [93/98] Built OWF.Peaks
-✔ [94/98] Built OWF.KeyWindow
-✔ [95/98] Built OWF.Regularity
-✔ [96/98] Built OWF.PeakControl
-✔ [97/98] Built OWF
+✔ [2/140] Built OWF.Basic
+✔ [3/140] Built OWF.Asymptotic
+✔ [4/140] Built OWF.Tape
+✔ [5/140] Built OWF.Counting
+✔ [6/140] Built OWF.Poly
+✔ [7/140] Built OWF.Fourier
+✔ [8/140] Built OWF.Stacks
+✔ [9/140] Built OWF.WDecay
+✔ [10/140] Built OWF.TapeBounds
+✔ [11/140] Built OWF.Codec
+✔ [12/140] Built OWF.Security
+✔ [13/140] Built OWF.UArith
+✔ [14/140] Built OWF.StackMoves
+✔ [15/140] Built OWF.StackTape
+✔ [16/140] Built OWF.Growth
+✔ [17/140] Built OWF.UEnum
+✔ [18/140] Built OWF.WBlocks
+✔ [19/140] Built OWF.UMachine
+✔ [20/140] Built OWF.Tag
+✔ [21/140] Built OWF.UTransport
+✔ [22/140] Built OWF.TapeCodec
+✔ [23/140] Built OWF.UProduct
+✔ [24/140] Built OWF.Separation
+✔ [25/140] Built OWF.Collision
+✔ [26/140] Built OWF.Generator
+✔ [27/140] Built OWF.Mask
+✔ [28/140] Built OWF.Difference
+✔ [29/140] Built OWF.StackSlice
+✔ [30/140] Built OWF.StackCompare
+✔ [31/140] Built OWF.Enumeration
+✔ [32/140] Built OWF.StackReorder
+✔ [33/140] Built OWF.StackUnary
+✔ [34/140] Built OWF.USearch
+✔ [35/140] Built OWF.StackPairs
+✔ [36/140] Built OWF.WProduct
+✔ [37/140] Built OWF.UCount
+✔ [38/140] Built OWF.UTrace
+✔ [39/140] Built OWF.USlice
+✔ [40/140] Built OWF.TapeSim
+✔ [41/140] Built OWF.Simultaneous
+✔ [42/140] Built OWF.Resample
+✔ [43/140] Built OWF.Probes
+✔ [44/140] Built OWF.WRepeat
+✔ [45/140] Built OWF.PrefixTape
+✔ [46/140] Built OWF.Diagonal
+✔ [47/140] Built OWF.WAvoid
+✔ [48/140] Built OWF.UEval
+✔ [49/140] Built OWF.StackCost
+✔ [50/140] Built OWF.WAttack
+✔ [51/140] Built OWF.Compact
+✔ [52/140] Built OWF.Tree
+✔ [53/140] Built OWF.WSliceCount
+✔ [54/140] Built OWF.WHard
+✔ [55/140] Built OWF.Agreement
+✔ [56/140] Built OWF.WUnion
+✔ [57/140] Built OWF.Sharp
+✔ [58/140] Built OWF.StackPrim
+✔ [59/140] Built OWF.Local
+✔ [60/140] Built OWF.StackProduct
+✔ [61/140] Built OWF.OracleBound
+✔ [62/140] Built OWF.ULocalReads
+✔ [63/140] Built OWF.ULocalCount
+✔ [64/140] Built OWF.StackLoop
+✔ [65/140] Built OWF.ULoop
+✔ [66/140] Built OWF.Threshold
+✔ [67/140] Built OWF.Oracle
+✔ [68/140] Built OWF.TapeEquiv
+✔ [69/140] Built OWF.Boundary
+✔ [70/140] Built OWF.Exclusion
+✔ [71/140] Built OWF.Windows
+✔ [72/140] Built OWF.UCompiler
+✔ [73/140] Built OWF.Universal
+✔ [74/140] Built OWF.Amplify
+✔ [75/140] Built OWF.ULocal
+✔ [76/140] Built OWF.Scalar
+✔ [77/140] Built OWF.ShortList
+✔ [78/140] Built OWF.KeyDefs
+✔ [79/140] Built OWF.TapeDecision
+✔ [80/140] Built OWF.CoinPrefix
+✔ [81/140] Built OWF.LinearHash
+✔ [82/140] Built OWF.KeyCount
+✔ [83/140] Built OWF.FirstClocks
+✔ [84/140] Built OWF.KeySolver
+✔ [85/140] Built OWF.KeyAttack
+✔ [86/140] Built OWF.KeyIndex
+✔ [87/140] Built OWF.Padding
+✔ [88/140] Built OWF.KeyPacking
+✔ [89/140] Built OWF.KeyRows
+✔ [90/140] Built OWF.Bands
+✔ [91/140] Built OWF.TapeSecurity
+✔ [92/140] Built OWF.KeyCriterion
+✔ [93/140] Built OWF.ILBase
+✔ [94/140] Built OWF.KeySmall
+✔ [95/140] Built OWF.ILDistance
+✔ [96/140] Built OWF.Peaks
+✔ [97/140] Built OWF.KeyBands
+✔ [98/140] Built OWF.ILProgram
+✔ [99/140] Built OWF.ILParams
+✔ [100/140] Built OWF.ILGlobal
+✔ [101/140] Built OWF.ILHash
+✔ [102/140] Built OWF.ILSweep
+✔ [103/140] Built OWF.KeyWindow
+✔ [104/140] Built OWF.ILMetric
+✔ [105/140] Built OWF.ILCollision
+✔ [106/140] Built OWF.ILRecovery
+✔ [107/140] Built OWF.ILTrial
+✔ [108/140] Built OWF.Regularity
+✔ [109/140] Built OWF.ILSampler
+✔ [110/140] Built OWF.BitGame
+✔ [111/140] Built OWF.BitPoly
+✔ [112/140] Built OWF.BitHybrid
+✔ [113/140] Built OWF.PeakControl
+✔ [114/140] Built OWF.BitChain
+✔ [115/140] Built OWF.BitHeader
+✔ [116/140] Built OWF.BitReduce
+✔ [117/140] Built OWF.BitBias
+✔ [118/140] Built OWF.BitSearch
+✔ [119/140] Built OWF.BitEquiv
+✔ [120/140] Built OWF.DecisionGame
+✔ [121/140] Built OWF.DecisionProgram
+✔ [122/140] Built OWF.DecisionBayes
+✔ [123/140] Built OWF.DecisionRank
+✔ [124/140] Built OWF.DecisionSearch
+✔ [125/140] Built OWF.DecisionVariance
+✔ [126/140] Built OWF.DecisionMargin
+✔ [127/140] Built OWF.DecisionRegret
+✔ [128/140] Built OWF.DecisionLearn
+✔ [129/140] Built OWF.DecisionCalibration
+✔ [130/140] Built OWF.DecisionEquiv
+✔ [131/140] Built OWF.DecisionParity
+✔ [132/140] Built OWF.DecisionEmbed
+✔ [133/140] Built OWF.DecisionScale
+✔ [134/140] Built OWF.DecisionEasy
+✔ [135/140] Built OWF.DecisionLocal
+✔ [136/140] Built OWF.DecisionOptimal
+✔ [137/140] Built OWF.DecisionBarrier
+✔ [138/140] Built OWF.DecisionMachine
+✔ [139/140] Built OWF
 Build completed successfully.
 def OWF.Secure : (Bits → Bits) → Prop :=
 fun f => ∀ (A : Attack), Poly A → ∀ (k d : Nat), ∃ N, ∀ (n : Nat), N ≤ n → n ^ d * successes f A k n < trials k n
@@ -214,4 +256,74 @@ OWF.Keys.rows_iff : (∀ (b : Nat), ∃ N, ∀ (n : Nat), N ≤ n → Keys.hasHa
 'OWF.Keys.small_prefix_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OWF.Keys.window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 OWF.Keys.window_iff (d : Nat) : (∀ (b : Nat), ∃ N, ∀ (n : Nat), N ≤ n → Keys.RowWindow d b n) ↔ TM.ExistsOWF
-Audited 2019 library theorem declarations (including generated names). Axioms: [propext, Quot.sound, Classical.choice]
+def OWF.IL.Far : (Bits → Bits) → Nat → Prop :=
+fun f d => ∀ (A : Attack), Poly A → ∀ (k : Nat), ∃ N, ∀ (n : Nat), N ≤ n → ¬IL.Close f A k n d
+def OWF.BitGame.Hard : (Bits → Bits) → (Bits → Bool) → Nat → Prop :=
+fun g label d =>
+  ∀ (A : Test),
+    Poly A →
+      ∀ (l : Nat), ∃ M, ∀ (N : Nat), M ≤ N → ¬BitGame.close g label N (coins l N) (fun y r => A (unary N, y, r)) (N ^ d)
+def OWF.DecisionGame.Hard : (Bits → Bits) → (Bits → Bool) → Nat → Prop :=
+fun g label d =>
+  ∀ (A : Test),
+    Poly A →
+      ∀ (l : Nat),
+        ∃ M, ∀ (N : Nat), M ≤ N → ¬DecisionGame.competitive g label N (coins l N) (fun y r => A (unary N, y, r)) (N ^ d)
+OWF.IL.sampling_bands {f : Bits → Bits} (hf : Poly f) (h : ¬ExistsOWF) (d q : Nat) (hq : 1 ≤ q) :
+  ∃ A, Poly A ∧ ∃ k, ∀ (M : Nat), ∃ m, M ≤ m ∧ ∀ (n : Nat), m ≤ n → n ≤ m ^ q → IL.Close f A k n d
+OWF.IL.far_iff : (∃ f, Poly f ∧ ∃ d, IL.Far f d) ↔ ExistsOWF
+OWF.BitGame.universal_iff : BitGame.Hard (BitGame.publicView Univ.universal) BitGame.secret 4 ↔ TM.ExistsOWF
+OWF.DecisionGame.hard_iff : (∃ g, Poly g ∧ ∃ label, Poly label ∧ ∃ d, DecisionGame.Hard g label d) ↔ TM.ExistsOWF
+OWF.DecisionGame.control :
+  (∃ p M, 1 ≤ p ∧ ∀ (N q : Nat), M ≤ N → q ^ p ≤ N → DecisionGame.LocalGap diff N q) ∧
+    (∃ C,
+        Poly C ∧
+          ∀ (N : Nat),
+            16 ≤ N →
+              ∀ (L : Bits → Bool),
+                DecisionGame.score (DecisionGame.exampleView diff) DecisionGame.exampleLabel N L ≤
+                  DecisionGame.score (DecisionGame.exampleView diff) DecisionGame.exampleLabel N C) ∧
+      ∀ (d : Nat), ¬DecisionGame.Hard (DecisionGame.exampleView diff) DecisionGame.exampleLabel d
+OWF.TM.classification_iff :
+  (∀ (a : Bits → Bits),
+      TM.Computes a →
+        ∀ (k : Nat),
+          ∃ M,
+            ∀ (N : Nat),
+              M ≤ N → N ^ 6 * TM.correct a k N + 2 ^ N * 2 ^ coins k N < N ^ 6 * (TM.optimum N * 2 ^ coins k N)) ↔
+    TM.ExistsOWF
+'OWF.Keys.good_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.hash_collision_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.trial_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.trial_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.sweep_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.global_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.recovery_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.sampling_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.IL.close_iff_gap' depends on axioms: [propext, Quot.sound]
+'OWF.IL.far_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.BitGame.close_iff_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.BitGame.close_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.BitGame.hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.BitGame.transfer_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.BitGame.universal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.bayes' does not depend on any axioms
+'OWF.DecisionGame.bayes_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.majority_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.competitive_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.regret_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.calibrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.hard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.exampleView' does not depend on any axioms
+'OWF.DecisionGame.exampleLabel' does not depend on any axioms
+'OWF.DecisionGame.universal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.local_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.diff_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.DecisionGame.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.TM.classify_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.TM.optimum' does not depend on any axioms
+'OWF.TM.correct' does not depend on any axioms
+'OWF.TM.classification_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 2673 library theorem declarations (including generated names). Axioms: [propext, Quot.sound, Classical.choice]

@@ -101,6 +101,50 @@ open OWF
 #print axioms OWF.Keys.window_iff
 #check OWF.Keys.window_iff
 
+#print OWF.IL.Far
+#print OWF.BitGame.Hard
+#print OWF.DecisionGame.Hard
+#check OWF.IL.sampling_bands
+#check OWF.IL.far_iff
+#check OWF.BitGame.universal_iff
+#check OWF.DecisionGame.hard_iff
+#check OWF.DecisionGame.control
+#check OWF.TM.classification_iff
+#print axioms OWF.Keys.good_keys
+#print axioms OWF.IL.hash_collision_exact
+#print axioms OWF.IL.loss_bound
+#print axioms OWF.IL.trial_bias
+#print axioms OWF.IL.trial_rate
+#print axioms OWF.IL.sweep_bound
+#print axioms OWF.IL.global_bound
+#print axioms OWF.IL.recovery_bands
+#print axioms OWF.IL.sampling_bands
+#print axioms OWF.IL.close_iff_gap
+#print axioms OWF.IL.far_iff
+#print axioms OWF.BitGame.close_iff_bias
+#print axioms OWF.BitGame.close_bands
+#print axioms OWF.BitGame.hybrid
+#print axioms OWF.BitGame.transfer_bits
+#print axioms OWF.BitGame.universal_iff
+#print axioms OWF.DecisionGame.bayes
+#print axioms OWF.DecisionGame.bayes_max
+#print axioms OWF.DecisionGame.majority_bound
+#print axioms OWF.DecisionGame.competitive_bands
+#print axioms OWF.DecisionGame.regret_sharp
+#print axioms OWF.DecisionGame.margin
+#print axioms OWF.DecisionGame.calibrate
+#print axioms OWF.DecisionGame.hard_iff
+#print axioms OWF.DecisionGame.exampleView
+#print axioms OWF.DecisionGame.exampleLabel
+#print axioms OWF.DecisionGame.universal_iff
+#print axioms OWF.DecisionGame.local_both
+#print axioms OWF.DecisionGame.diff_optimal
+#print axioms OWF.DecisionGame.control
+#print axioms OWF.TM.classify_complete
+#print axioms OWF.TM.optimum
+#print axioms OWF.TM.correct
+#print axioms OWF.TM.classification_iff
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

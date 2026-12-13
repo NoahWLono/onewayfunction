@@ -1,6 +1,6 @@
 # One-way functions and the uniformity gap
 
-Research checkpoint 3, 12 December 2026. **The unconditional existence problem is open.** This library formalizes partial results in Lean for finite-control multitape Turing machines with uniform fair random tapes. It proves equivalence to a bounded function algebra. No theorem asserts `OWF.ExistsOWF` without a hypothesis. Read the eighteen-page paper in `paper/report.pdf`.
+Research checkpoint 4, 12 December 2026. **The unconditional existence problem is open.** This library formalizes partial results in Lean for finite-control multitape Turing machines with uniform fair random tapes. It proves equivalence to a bounded function algebra. No theorem asserts `OWF.ExistsOWF` without a hypothesis. Read the 24-page paper in `paper/report.pdf`.
 
 ## Principal results
 
@@ -14,6 +14,12 @@ The equivalence is proved. Divergence is open. `OWF.Univ.eventually_above_two` u
 * `OWF.TM.common_bands_iff` characterizes nonexistence via simultaneous inversion throughout arbitrarily late intervals. `OWF.Univ.prefix_peaks_iff` states that existence is equivalent to the maximum of (t+2) raised to threshold(t) for t ≤ n eventually growing faster than every polynomial in n.
 * `OWF.Keys.hasHardRow b n` tests whether there is an eligible short key at length n whose verified attacks at every exponent up to b have success at most one half. The search for a key need not be efficient. `OWF.Keys.rows_iff` requires this finite test to be true at every sufficiently large length for each fixed cutoff. `OWF.Keys.window_iff` restricts the input prefix length m further, to n^d < 2^m and (m+2)^d ≤ n for any fixed d. These conditions are open.
 
+### Conditional sampling and optimal classification
+
+* `OWF.IL.sampling_bands` proves that if one-way functions do not exist, the joint law of an output and its original input can be approximated in total variation by a polynomial-time sampler given only that output, the length parameter and fresh coins. The same algorithm works throughout arbitrarily late polynomial intervals. The hash-based proof, including uniformity over hash lengths, appears on pages 18–19.
+* `OWF.BitGame.universal_iff` reduces the question to simulating a single hidden bit. `OWF.DecisionGame.bayes_max` proves optimality of an exhaustive decision rule. `OWF.TM.classification_iff` gives a machine-based equivalence using exact finite scores for one explicit experiment. For every efficient randomized classifier one still needs to prove an eventual accuracy deficit greater than N^(-6).
+* `OWF.DecisionGame.local_both` proves this deficit for adaptive decision trees making q reads with q^p ≤ N for some fixed p ≥ 1. `OWF.DecisionGame.control` proves that the same read bound holds in another experiment where a fixed polynomial-time strategy is optimal at every N ≥ 16. This leaves general polynomial-time classification open.
+
 ## Reproduction
 
 Install Lean 4.19.0 with its bundled Lake, or run via elan with the supplied `lean-toolchain`. The project has no external Lean dependencies. From this directory run
@@ -23,6 +29,14 @@ Install Lean 4.19.0 with its bundled Lake, or run via elan with the supplied `le
 ```
 
 Equivalently run `lake build` and `lake env lean Audit.lean`. The audit prints definitions and axiom lists and checks all theorem declarations from the OWF modules, including private and generated theorem declarations, against a three-axiom allowlist. The script additionally checks the sources for placeholder and bypass tokens. The recorded output is in `verify.log`. The audit checks the dependencies of theorems. It cannot determine whether definitions match the intended informal problem.
+
+For an additional check after building, run
+
+```sh
+lake env lean --run Replay.lean
+```
+
+This utility imports `Std` into a fresh environment. It replays each project module in dependency order, retaining the checked kernel environment while resetting the elaborator cache between modules to avoid collisions among private names. Lean 4.19.0 replayed 3,529 declarations, including all 2,673 theorem declarations. Its replay facility skips unsafe and partial declarations. All 1,462 skipped names here are generated compiler auxiliaries. None are theorems. Replaying uses the same Lean kernel as the build. The output is in `replay.log`.
 
 To regenerate the PDF with a TeX Live installation including Latin Modern, TikZ, microtype and latexmk, run
 
@@ -56,6 +70,14 @@ All names below are in namespace OWF. The entry point `OWF.lean` imports the com
 | Bands, Peaks, Regularity, PeakControl | Simultaneous inversion, cumulative criterion, inequality between lengths and numerical counterexample |
 | KeyDefs, KeyAttack, KeyCount, KeyPacking | Turning a hard short public key into a single efficient function |
 | KeyIndex, KeyRows, KeySolver, KeyCriterion, KeySmall, KeyWindow | Fixed interpreter family, simultaneous searches, finite row criterion and exhaustive-search exclusion |
+| KeyBands, LinearHash, ILBase, ILHash, ILRecovery | Simultaneous short-key inversion, binary matrix hashing and verified proposals |
+| ILCollision, ILTrial, ILSweep, ILParams, ILGlobal | Collision loss, accepted trial counts, fresh retries and aggregation over fibers |
+| ILDistance, ILMetric, ILProgram, ILSampler | Statistical distance, efficient implementation and distributional inversion equivalence |
+| BitGame, BitBias, BitPoly, BitReduce | Single-bit simulation and its exact average conditional bias |
+| BitChain, BitHeader, BitHybrid, BitSearch, BitEquiv | Sequential reconstruction, header conditioning and search across lengths |
+| DecisionGame, DecisionBayes, DecisionVariance, DecisionProgram, DecisionLearn | Bayes scores, second moment of fresh votes and majority prediction |
+| DecisionRank, DecisionRegret, DecisionMargin, DecisionCalibration, DecisionSearch, DecisionEquiv | Threshold comparison, quantitative calibration and explicit classification equivalence |
+| DecisionScale, DecisionParity, DecisionEmbed, DecisionLocal, DecisionEasy, DecisionOptimal, DecisionBarrier, DecisionMachine | Adaptive read lower bound, efficient control and machine criterion |
 
 ## Limits
 

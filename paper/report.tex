@@ -10,7 +10,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{COMPLEXITY THEORY}\quad / \quad One-way functions}
 \fancyhead[R]{\sffamily\footnotesize\color{sea}LEAN 4.19.0}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 3\quad $\cdot$\quad 12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 4\quad $\cdot$\quad 12 December 2026}
 \fancyfoot[R]{\sffamily\small\color{ink}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.35pt}
 \setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
@@ -35,33 +35,36 @@
 \vspace{6pt}
 {\sffamily\bfseries\fontsize{27}{31}\selectfont\color{ink}One-way functions and\\the uniformity gap\par}
 \vspace{4pt}
-{\large Machine equivalence and finite inversion tests in Lean\par}
+{\large Inversion, conditional sampling and prediction in Lean\par}
 \vspace{7pt}
-\note{\textbf{Status.} Existence remains open. Lean verifies that one-way functions exist for uniform polynomial-time tape machines exactly when a computable integer sequence $T(n)$ tends to infinity. An equivalent finite test allows the candidate program to vary with length. Neither lower bound is proved.}
+\note{\textbf{Status.} Existence remains open. Lean verifies that one-way functions exist exactly when a specified efficient binary classification problem has an eventual accuracy gap greater than $N^{-6}$ against every uniform polynomial-time classifier. The gap is proved only for restricted reads.}
 
 \sub{The question}
-Can one fixed, publicly specified polynomial-time algorithm compute a function that is hard to invert on random inputs? Given the output, the attacker may return any valid preimage. Both the attacker and the function are algorithms available for all input lengths. This last condition matters even if every calculation at a particular length is exact.
+Can one fixed, publicly specified polynomial-time algorithm compute a function that is hard to invert on random inputs? Given the output, the attacker may return any valid preimage. Both algorithms must work across input lengths.
 
 \sub{Results checked in Lean}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\linewidth}{@{}p{30mm}Xr@{}}
 \toprule
 \textbf{Setting}&\textbf{Conclusion}&\textbf{Page}\\
 \midrule
-Local queries&For an explicit permutation, an attacker reading at most $q$ coordinates per answer bit has optimal success $2^{-\lfloor(n+q)/(2q+1)\rfloor}$. An unrestricted linear scan inverts it.&3\\
+Local queries&An exact inversion optimum for an explicit permutation coexists with a linear-time inverse.&3\\
 Diagonalization&A computable permutation defeats all efficient attackers but provably lacks an efficient evaluator.&4\\
-Finite lengths&Efficient programs can satisfy arbitrarily long finite tests. A uniform bound on their program indices would resolve existence.&5\\
-Oracle access&For every fixed countable list of polynomial-query strategies there is one length-doubling oracle that defeats all of them, even with cross-length queries.&6\\
+Finite lengths&A uniform program bound would turn arbitrarily long finite tests into a proof of existence.&5\\
+Oracle access&One length-doubling oracle defeats any given countable family of polynomial-query adversaries.&6\\
+Consequences&One-way functions imply a decision problem outside $\mathsf P$ with efficient witness verification.&7\\
 Universal map&A fixed efficient map $U$ is one-way exactly when one-way functions exist.&8--9\\
-Amplification&A common inverse-polynomial failure rate suffices for existence. A bounded search converts the resulting criterion to divergence of $T$.&10--11\\
+Amplification&A common inverse-polynomial failure rate suffices. Existence is equivalent to divergence of an explicit sequence.&10--11\\
 Control test&An easy function defeats any fixed initial set of budgets.&12\\
-Tape machines&Two simulations identify the efficient programs. The proof transfers to arbitrary preimage lengths.&13\\
-Length intervals&Nonexistence forces simultaneous inversion on long intervals. The maximum budget to date gives another equivalent test.&14--15\\
+Tape machines&Two simulations identify the efficient programs.&13\\
+Length intervals&Nonexistence forces simultaneous inversion on long intervals. Peak budgets give a second growth criterion.&14--15\\
 Public keys&A short key may depend on both attack and length. A finite test specifies the remaining lower bound.&16--17\\
+Sampling&A hash construction recovers the input distribution. An equivalent problem asks for simulation of a single bit.&18--20\\
+Prediction&One explicit binary accuracy gap is equivalent to existence. A control case shows the limit of a read bound.&21--23\\
 \bottomrule
 \end{tabularx}
 
-\lean{\code{OWF.TM.divergence_iff} and \code{OWF.Keys.window_iff} are equivalences. The open target is \code{OWF.TM.ExistsOWF}.}
+\lean{\code{TM.divergence_iff}, \code{Keys.window_iff} and \code{TM.classification_iff} give equivalent tests for the open target \code{OWF.TM.ExistsOWF}. See page 24 for verification.}
 \newpage
 \head{02}{The experiment and its cost model}
 Choose $X$ uniformly from $\bits^n$ and, independently, choose $R$ uniformly from $\bits^{(n+2)^k}$. Give the deterministic attack program $A$ the triple $(1^n,f(X),R)$. Write $Z$ for its output. The success probability is
@@ -471,18 +474,212 @@ No argument here bounds the success of the searches on a suitable row in this ra
 
 \lean{\code{Keys.family_key}, \code{Keys.dominates}, \code{Keys.hasHardRow}, \code{Keys.rows_iff}, \code{Keys.small_prefix_perfect}, \code{Keys.window_iff}.}
 \newpage
-\head{18}{Verification and research context}
+\head{18}{Sampling a random preimage}
+Inverting an output and sampling a uniformly random member of its preimage set are different tasks. For a constant function any string of the right length inverts successfully. Always returning $0^n$ gives an event whose probability changes by $1-2^{-n}$.
+
+For $X$ uniform on $\bits^n$, write $Y=f(X)$. Compare the joint laws
+\[
+      (Y,X)\qquad\text{and}\qquad (Y,A(1^n,Y,R)).
+\]
+Their total variation distance $\Delta$ is the largest absolute difference in probability over all events. The two laws have the same first marginal. Thus $\Delta$ averages the conditional distances with weights $\pr[Y=y]$. All events are allowed, including ones that would be expensive to check.
+
+\note{\textbf{Sampling theorem.} Suppose one-way functions do not exist. For every efficient $f$ and fixed $d,q\in\N$ with $q\ge1$, one efficient sampler and one tape exponent satisfy $\Delta<n^{-d}$ at every $n\in[m,m^q]$ for arbitrarily large $m$.}
+
+Consequently existence is equivalent to some efficient $f$ having an eventual gap $\Delta\ge n^{-d}$ against every efficient sampler for a common $d$. For the reverse implication from existence, take a same-length secure function and test whether the proposed preimage verifies. That event has real probability one and negligible simulated probability. The sampling argument below follows the distributional inversion approach of \href{https://doi.org/10.1109/SFCS.1989.63483}{Impagliazzo and Luby (1989)}.
+
+\sub{One recovery algorithm for every hash length}
+Use the packing on page 16 and simultaneous inversion on page 14. Under nonexistence a single keyed inverter can have error at most $m^{-w}$ for every key with $2^{|a|}\le m^2$ throughout arbitrarily late intervals. Here $m$ denotes the row length. Apply the packed bound with error exponent $w+5$ at length $m^2$ and restrict to the chosen key header. Squaring the length doubles the interval exponent required of the packed inverter.
+
+At row length $n^3$, read $x$ of length $n$ followed by a uniform $2n$ by $n$ binary matrix $h$. Ignore the padding. Key $\mathrm{code}(k)$ for $0\le k\le 2n$ selects the first $k$ rows, defining a linear hash $H_k$ over $\mathbb F_2$. Output $(f(x),h,H_kx)$ in the pairing code. Cubing the length costs a further factor of three in the interval exponent.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[ink!8] (0,0) rectangle (2.5,.7);
+\fill[sea!20] (2.5,0) rectangle (6.7,.7);
+\fill[sea!8] (6.7,0) rectangle (10,.7);
+\fill[black!4] (10,0) rectangle (13.5,.7);
+\draw[ink!50] (0,0) rectangle (13.5,.7) (2.5,0)--(2.5,.7) (10,0)--(10,.7);
+\draw[sea,dashed] (6.7,0)--(6.7,.7);
+\node at (1.25,.35) {$x$};
+\node[sea] at (4.6,.35) {first $k$ rows};
+\node at (8.35,.35) {other rows};
+\node at (11.75,.35) {padding};
+\node at (1.25,-.32) {$n$ bits};
+\node at (6.25,-.32) {matrix $h$ of $2n^2$ bits};
+\end{tikzpicture}
+\end{center}
+Inverting and verifying gives a procedure $B(y,h,k,u)$ with fresh coins. It returns a string $z$ of length $n$ with $f(z)=y$ and $H_kz=u$, or a failure symbol. On genuine targets $u=H_kX$, failure has probability at most $n^{-w}$ for each $k$ on the same intervals. The same procedure must serve all hash lengths on those intervals. Separate guarantees of infinitely many lengths for each level would leave open whether the good lengths coincide.
+
+\lean{\code{IL.close_iff_gap}, \code{IL.secure_far}, \code{Keys.good_keys}, \code{IL.recovery_bands}, \code{IL.sampling_bands}, \code{IL.far_iff}.}
+\newpage
+\head{19}{How to sample without knowing the fiber size}
+Fix a length from one of the intervals and set $D=n^{d+2}$. Choose $w$ large enough for $D^3(2n+1)\le n^w$. For each output $y$, write $S=\{x\in\bits^n:f(x)=y\}$ and $s=|S|$. Call a nonempty fiber good if at every level $k$ the genuine-target failure probability, conditional on $X\in S$, is at most $1/D$. By averaging and summing over levels, bad fibers have total probability at most $(2n+1)Dn^{-w}\le D^{-2}$.
+
+\sub{One trial on a good fiber}
+Draw $h$, an independent uniform $k$-bit target $u$, and fresh coins for $B$. Let $V$ be the event of a verified answer. For any $P\subseteq S$ of size $a$ and any level with $2^k\ge Ds$,
+\[
+    \pr[V]\ge (1-2/D)s\,2^{-k},
+    \qquad
+    \pr[V\text{ and answer in }P]\le a\,2^{-k}.
+\]
+To see the first bound, consider a genuine target for a uniform $x\in S$. Each other $z\in S$ collides with probability $2^{-k}$. In each row, flipping a coordinate where the two strings differ exchanges agreement and disagreement, and the rows are independent. Thus the probability of a collision is at most $(s-1)2^{-k}\le1/D$. Recovery failure costs another $1/D$. Fixing the matrix and coins, different exactly recovered inputs require distinct targets. Counting those targets and averaging proves the bound. The second bound follows because each member of $P$ has just one target for fixed $h$.
+
+\sub{Keeping the last success}
+Try $k=0,\ldots,2n$ in order, with $(n+2)^{d+4}$ trials per level on disjoint random blocks. Keep the most recent verified result, initially the empty string. For large $n$ there exists $j\le 2n$ with $Ds\le2^j\le2Ds$. The algorithm need never locate $j$. Each trial there succeeds with probability at least $1/(4D)$, so all fail with probability at most $1/D$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[->,thick,ink] (0,0) -- (13.6,0);
+\fill[ink!9] (0,.14) rectangle (5,.85);
+\fill[sea!22] (5,.14) rectangle (6.7,.85);
+\fill[sea!9] (6.7,.14) rectangle (13.1,.85);
+\node at (2.5,.5) {possible bias};
+\node[sea] at (5.85,.5) {level $j$};
+\node[sea] at (9.9,.5) {controlled bias};
+\node[below] at (.1,0) {$0$};
+\node[below] at (5.85,0) {success probability $\ge 1/(4D)$};
+\node[below] at (12.9,0) {$2n$};
+\end{tikzpicture}
+\end{center}
+Every success at or after $j$ has conditional event probability at most $Da/((D-2)s)$. Future failures are independent of that answer. Charging a possible miss at $j$ gives $(D-2)s\,\pr[P\mid y]\le Da+s$ for the sampler, with $a$ counting the true inputs satisfying the event. This covers events that also accept the failure symbol.
+
+\note{Summing over outputs and paying for the bad fibers gives
+$(D-2)\pr_{\rm sample}[P]\le D\pr_{\rm real}[P]+2$.
+Apply the same bound to the complement. The absolute difference is at most $4/(D-2)<n^{-d}$ for large $n$.}
+
+\lean{\code{IL.hash_collision_exact}, \code{IL.loss_bound}, \code{IL.trial_bias}, \code{IL.trial_rate}, \code{IL.params}, \code{IL.sweep_bound}, \code{IL.global_bound}.}
+\newpage
+\head{20}{One bit can suffice for reconstruction}
+Consider an efficient pair $g,\ell$ producing a public string $g(Z)$ and a bit $\ell(Z)$ from a uniform $n$-bit seed $Z$. A simulator sees $1^n,g(Z)$ and independent coins. Given a public observation $y$, write $p_y$ for the conditional probability that the true bit is one and $a_y$ for the simulator's probability of one. The joint distance is exactly
+\[
+       \Delta_{\rm bit}=\sum_y\pr[g(Z)=y]\,|p_y-a_y|.
+\]
+For each $y$ the discrepancies for zero and one cancel. An event collecting just the positive discrepancy at every $y$ attains the displayed value. Under nonexistence the sampler from page 18 applied to $g$ yields arbitrarily accurate inverse-polynomial simulation on long intervals by evaluating $\ell$ on its answer.
+
+\sub{A fixed source of public strings and bits}
+Let $m=\lfloor\sqrt n\rfloor$. Write $x$ for the first $m$ bits of $Z$ and read a self-delimiting key $a$ from the rest. Decode an index $i$ by looking for $a$ among the codes of $0,\ldots,m$, defaulting to zero. The source for a function $f$ gives
+\[
+   g_f(Z)=J\big(a,J(f(x),x_{[0,i)})\big),\qquad \ell(Z)=Z_i .
+\]
+Here $J$ is the pairing code on page 8. Lean defines the functions on every input, including malformed headers. For each $i<m$, a valid header for $\mathrm{code}(i)$ occurs with probability at least $1/(2m^2)$ independently of $x$. Restricting any event to that key shows that distance at most $n^{-4}$ gives distance at most $m^{-2}$ for \emph{each} next-bit experiment, for $m\ge8$.
+
+\sub{Replacing one bit at a time}
+Given $f(x)$, start with an empty prefix. Generate each next bit from the public string built from that prefix and the corresponding key, using a fresh block of coins. Compare experiments that start with $i$ true bits and generate the rest. Fix the later random blocks. An event on the final output becomes an event on the current prefix and bit, so changing one bit costs at most $m^{-2}$. Summing over $m$ steps gives distance at most $1/m$ from the real joint law.
+
+A real preimage always verifies. The generated string therefore verifies with probability at least $1-1/m$. A single efficient attack tries every compatible $n<(m+1)^2$ and verifies the proposals. For a secure $f$ this rules out such an accurate simulator at every sufficiently large $n$.
+
+\note{With $f=U$, eventual simulation error greater than $n^{-4}$ against every efficient simulator is equivalent to one-way function existence. This is a condition on the full conditional probability of a bit.}
+
+\lean{\code{BitGame.close_iff_bias}, \code{BitGame.close_bands}, \code{BitGame.transfer_bits}, \code{BitGame.hybrid}, \code{BitGame.universal_iff}.}
+\newpage
+\head{21}{An equivalent accuracy gap}
+A classifier receives a public string and guesses a hidden binary label. Both are generated from a uniform $N$-bit seed by fixed efficient functions $G,L$. Give the classifier $1^N$ and independent fair coins too. How much accuracy can efficient computation cost?
+
+For each public value $v$, count the seeds mapping to $v$ with label zero and with label one. Choose the more frequent label, breaking ties toward one. This \emph{Bayes rule} maximizes the probability of a correct guess. Its unrestricted computation is a finite count. The rule sees exactly the same public information as the efficient classifier.
+
+\sub{A finite comparison at each length}
+Let $O_N$ count seeds on which this rule is correct. Let $C_{a,k,N}$ count correct pairs of seed and random tape for machine $a$, with tape length $b=(N+2)^k$. The request is $J(1^N,J(v,r))$. Output $[1]$ predicts one and every other output predicts zero.
+
+\note{\textbf{Equivalence.} Take the explicit $G,L$ on page 22 with $f=U$. One-way functions exist if and only if, for every polynomial-time machine $a$ and tape exponent $k$, all sufficiently large $N$ satisfy
+\[
+       N^6 C_{a,k,N}+2^N 2^b < N^6 O_N 2^b .
+\]
+Equivalently, the efficient classifier's accuracy falls short of optimal by more than $N^{-6}$. The strict inequality for all such machines remains open.}
+
+\sub{Why a gap would imply one-way functions}
+Suppose one-way functions do not exist. Fix any efficiently generated $G,L$, any desired exponent $d$ and any interval exponent $q\ge 1$. By page 20, one simulator of $L$ given $G$ works within $1/D$, for $D=N^{d+2}$, throughout arbitrarily late intervals $[m,m^q]$.
+
+On the given observation, draw at least $4D^2$ independent simulated bits and predict their majority. For a fixed observation the simulated bits have a common mean $p$. Against a fresh simulated bit the majority loses at most $2|\widehat p-p|$ compared with the better constant answer, where $\widehat p$ is the observed fraction of ones. The second moment of $\widehat p-p$ is $p(1-p)/t$ for $t$ draws. Lean bounds the expected loss by $1/D$ using the squared deviation.
+
+Transferring the comparison to true labels costs at most $1/D$ for each of the two rules. For the randomized majority, fix the prediction coins before applying the distance bound and then average. The total loss is at most $3/D\le N^{-d}$. One efficient randomized classifier therefore competes with every rule throughout these intervals.
+
+\lean{\code{DecisionGame.bayes_max}, \code{DecisionGame.majority_bound}, \code{DecisionGame.competitive_bands}, \code{DecisionGame.hard_iff}, \code{TM.classification_iff}.}
+\newpage
+\head{22}{Recovering a probability from a classifier}
+Predicting the more likely bit ordinarily loses information. If the probability of one is $0.6$ or $0.9$, one is the best prediction in either case. To recover the probability, give the classifier a random threshold and vary what makes a prediction correct.
+
+\sub{The explicit source}
+Put $n=\lfloor\sqrt N\rfloor$. For $n\ge4$ a uniform seed of length $N$ contains three independent $n$-bit strings $Z,t,s$ and a fair selector $c$. The rest is unused. Write $j$ for the ordinary unsigned value of $t$, $T=2^n$, and use $g_f,\ell$ from page 20.
+\[
+   G=J(g_f(Z),t),\qquad
+   L=\begin{cases}
+        \ell(Z)& c=1,\\
+        \mathbf 1\{j\le\operatorname{value}(s)\}& c=0 .
+      \end{cases}
+\]
+Conditional on $y=g_f(Z)$ and $t$, the chance that $L=1$ is $(p_y+1-j/T)/2$. Thus the Bayes prediction is one exactly when $p_y\ge j/T$, and disagreeing costs $|p_y-j/T|$ in accuracy. These identities include the tie case.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[sea!14] (0,0) rectangle (8,0.72);
+\fill[rust!10] (8,0) rectangle (13,0.72);
+\node[sea] at (3.85,.36) {predict one};
+\node[rust] at (10.5,.36) {predict zero};
+\draw[ink] (0,0) -- (13,0);
+\draw[ink] (8,-.1) -- (8,.85);
+\node[below] at (0,0) {$0$};
+\node[below] at (8,-.03) {$p_y$};
+\node[below] at (13,0) {$1$};
+\node[below] at (3.85,-.03) {threshold $j/T$};
+\end{tikzpicture}
+\end{center}
+
+\sub{Using the classifier as a simulator}
+Given $y$, draw a fresh threshold $t$ and return the classifier's answer on $J(y,t)$. Let $a_y$ be its probability of one. Write $\rho$ for the classifier's overall accuracy deficit. For $8D\le T$, the verified estimate is
+\[
+      \E_y |a_y-p_y|\ \le\ 1/D + 4D\rho .
+\]
+Indeed, any wrong-side answer at distance at least $1/(4D)$ from $p_y$ costs at least $1/(4D)$. The narrow interval around $p_y$ and rounding to the grid together cost at most $1/D$. The finite proof sums lower and upper threshold counts separately.
+
+Set $D=n^5$. If $\rho\le N^{-6}$ the distance is at most $n^{-4}$ for large $n$. Page 20 now recovers a preimage. At inner length $m=\lfloor\sqrt n\rfloor$, a single attack searches $N\le(m+1)^4$, recomputes $n$ and verifies every candidate. This absorbs both rounding steps without advice. Taking $f=U$ proves the remaining direction of the equivalence.
+
+\lean{\code{DecisionGame.exampleView}, \code{exampleLabel}, \code{regret_sharp}, \code{margin}, \code{calibrate}, \code{nested_search}, \code{universal_iff} in the same namespace.}
+\newpage
+\head{23}{A lower bound and its control case}
+Does the explicit classification problem on page 22 require an appreciable amount of computation? There is an unconditional bound on adaptive reads of the public feature string. It applies even when computation between reads is free.
+
+\note{\textbf{Theorem.} There exist integers $p\ge1$ and $M$ such that whenever $N\ge M$ and $q^p\le N$, every classifier reading at most $q$ feature bits has accuracy deficit greater than $N^{-6}$. This holds simultaneously for $f=U$ and for the adjacent-difference permutation $f=D$ on page 3. The decision tree may depend arbitrarily on $N$ and on the entire random tape.}
+
+\sub{A determined bit that looks fair to a short tree}
+Use the two square roots $n,m$ from page 22. Inside $U$ at length $m$, choose the compiled difference program and a slice of length $t>q$ on which the interpreter finishes. The size and offset estimates on page 9 allow $t$ to grow as a fixed positive power of $m$. The proof chooses $p$ large enough to cover that power and both square roots.
+
+Let $i$ be the start of this slice. For the key $\mathrm{code}(i)$, the public feature contains the prefix strictly before the slice. Fix the threshold, the coins and all bits of $x$ outside the slice. The varying part of the feature is exactly one copy of the difference string of the slice, with fixed strings before and after it. All pairing headers have fixed lengths in this restriction.
+
+The desired bit is the first bit of the slice. It is uniquely determined by the public view, since it is the parity of all $t$ differences. On any path of the classifier's decision tree at least one difference is unread. Flipping that difference pairs inputs reaching the same leaf and reverses the bit. Agreement is therefore exactly $1/2$, even after averaging over the fixed choices.
+
+If the classifier had deficit at most $N^{-6}$, pages 22 and 20 would produce a simulator with distance at most $m^{-2}$ for the chosen key. Test whether its answer agrees with the determined bit. The real probability is one and the simulated probability is $1/2$, a contradiction.
+
+\sub{Why this falls short of the open bound}
+For $f=D$, take the whole $m$-bit word as the slice and $i=0$. The same proof applies. Yet a single efficient classifier decodes the word by suffix XOR, recovers the bit from the prefix length and reaches the exact optimal score at every $N\ge16$. The Lean proof also handles the boundary index $m$. This gives a concrete counterexample to inferring general hardness from the read bound alone. Polynomial-time machines have enough time to read the entire public string.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Accuracy deficit} & \textbf{Difference map} & \textbf{Universal map}\\
+\midrule
+Trees with $q^p\le N$ & $>N^{-6}$ & $>N^{-6}$\\
+Uniform polynomial time & $0$ attainable & \textcolor{rust}{open}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lean{\code{DecisionGame.scales}, \code{embed_bit}, \code{determined_bit}, \code{local_gap}, \code{local_both}, \code{diff_optimal}, \code{control} in the same namespace.}
+\newpage
+\head{24}{Verification and research context}
 \sub{Reproducing the check}
 The source archive pins Lean 4.19.0 and uses its bundled libraries. There is no Mathlib dependency. In the extracted project run
 \begin{verbatim}
     ./verify.sh
 \end{verbatim}
-The script builds the library and runs \code{Audit.lean}. That file prints the open definitions and axiom dependencies of the principal theorems. It also traverses the dependencies of the library's theorem declarations, rejecting axioms beyond \code{propext}, \code{Quot.sound} and \code{Classical.choice}. Generated theorem names are included. The audit checks proof dependencies. It cannot establish that a definition captures the intended informal notion.
+The script builds the library and runs \code{Audit.lean}. That file prints the open definitions and axiom dependencies of the principal theorems. It also traverses the dependencies of the library's theorem declarations, rejecting axioms beyond \code{propext}, \code{Quot.sound} and \code{Classical.choice}. The audit covers 2,673 declarations including generated theorem names. The audit checks proof dependencies. It cannot establish that a definition captures the intended informal notion.
 
 \sub{Related work and limits of this investigation}
 \textbf{Average-case hardness.} Liu and Pass, \href{https://arxiv.org/pdf/2009.11514v1}{\emph{On One-way Functions and Kolmogorov Complexity}} (FOCS 2020, preprint Theorem 3.1), connect existence to mild average-case hardness of time-bounded Kolmogorov complexity for a suitable polynomial clock. Their equivalence identifies another route to the problem. Establishing the needed average-case lower bound remains the difficult part.
 
 \textbf{Relativization.} Baker, Gill and Solovay, \href{https://doi.org/10.1137/0204037}{\emph{Relativizations of the P =? NP Question}} (1975), give an oracle relative to which $\mathsf P=\mathsf{NP}$. The prefix argument on page 7 works with a common oracle too. Hence an existence proof valid unchanged relative to every oracle would fail. The particular favorable oracle on page 6 is consistent with that obstruction.
+
+\textbf{Sampling and prediction.} See \href{https://cseweb.ucsd.edu/~russell/format.ps}{Impagliazzo's thesis, Theorem 4.2.2}, for the distributional equivalence and \href{https://arxiv.org/pdf/2409.12744v1#page=16}{Hirahara, Lu and Nanashima, Theorem 3.7}, for conditional sampling. A related \href{https://arxiv.org/pdf/2610.16535v1#page=35}{white-box learning result} treats auxiliary inputs. The experiment on page 21 fixes one uniform source.
 
 \textbf{Independent Lean work.} The external \href{https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/LiuPass.lean}{Cslib Frontier development} includes a formal Liu--Pass equivalence. Its source was inspected separately. It was neither imported nor rebuilt here. The archive's \code{LITERATURE.md} records versioned links and specific issues with two proposed unconditional arguments. That review is selective.
 

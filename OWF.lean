@@ -7,3 +7,4 @@ import OWF.Tag
 import OWF.Padding
 import OWF.KeyWindow
 import OWF.PeakControl
+import OWF.DecisionMachine
