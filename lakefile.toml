@@ -1,0 +1,5 @@
+name = "owf"
+version = "0.1.0"
+defaultTargets = ["OWF"]
+[[lean_lib]]
+name = "OWF"

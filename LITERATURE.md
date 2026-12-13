@@ -1,0 +1,38 @@
+# One-way functions • literature and proof audit
+
+Checked on 12 December 2026. The sources below do not establish unconditional existence. This is a targeted review, not an exhaustive certification of the literature.
+
+## Precise target and barriers
+
+* Yanyi Liu and Rafael Pass, [On One-way Functions and Kolmogorov Complexity](https://arxiv.org/pdf/2009.11514v1), Definitions 2.1–2.2, p. 7, Definition 2.4, p. 8, and Theorem 3.1, p. 9. For a deterministic polynomial-time function on binary strings, a uniform probabilistic polynomial-time (PPT) inverter sees the unary parameter and the value on a uniform input of that length. Any preimage wins. Strong security requires negligible success for each inverter, counting both the input and the algorithm's coins. Weak security requires an inverse-polynomial failure bound common to all inverters, each with its own eventual threshold. Theorem 3.1 equates existence of one-way functions with mild average-case hardness of time-bounded Kolmogorov complexity for a suitable polynomial clock. In particular, one must show a common inverse-polynomial error lower bound for every PPT heuristic at all sufficiently large lengths. The equivalence leaves that lower bound open. [Proceedings version, FOCS 2020](https://doi.org/10.1109/FOCS46700.2020.00118), Theorem 9.
+* A prefix search explains why even worst-case separation matters. For fixed efficient `f`, ask whether a binary prefix extends to an n-bit preimage of a given y, providing n in unary. This is an NP question. A polynomial-time decider would recover a preimage on every image by growing the prefix one bit at a time. Thus existence would imply P ≠ NP, which [Clay lists as unsolved](https://www.claymath.org/millennium/p-vs-np/). This implication supplies no converse.
+* Theodore Baker, John Gill and Robert Solovay, [Relativizations of the P =? NP Question](https://doi.org/10.1137/0204037), SIAM Journal on Computing 4 (1975), 431–442. The [published abstract](https://api.crossref.org/works/10.1137/0204037) states that a recursive oracle A makes P^A = NP^A. Prefix search works with that same oracle available to the evaluator, verifier and inverter. Consequently a proof of existence valid unchanged relative to every oracle is impossible. This leaves ordinary, unrelativized existence open.
+
+## Relevant Lean source
+
+The following are external source references, inspected at commit `475f7e0432519773d2c0640a8f48506afcaa7f35` of cslib-community/cslib-frontier. They were not independently rebuilt in this review.
+
+* [OneWay.lean, lines 99–125](https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay.lean#L99-L125) defines `Cslib.Crypto.OneWay` via deterministic polynomial-time computation and uniform strict PPT inversion. The winning preimage has no length restriction.
+* [NP.lean, lines 263–277](https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/NP.lean#L263-L277) gives `OneWay.P_ne_NP` and `OneWay.SAT_notMem_P`. [BPP.lean, lines 208–223](https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/BPP.lean#L208-L223) gives `OneWay.not_NP_subset_BPP` and `OneWay.SAT_notMem_BPP`. Each takes one-wayness as a premise.
+* [LiuPass.lean, lines 754–762](https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/LiuPass.lean#L754-L762) gives `Cslib.Crypto.exists_oneWay_iff_exists_mildlyHardOnAverage_timeBoundedNat`, with a polynomial p satisfying p(n) ≥ n+1. The [scope note](https://github.com/cslib-community/cslib-frontier/blob/475f7e0432519773d2c0640a8f48506afcaa7f35/CslibFrontier/Crypto/Computational/OneWay/LiuPass.lean#L45-L69) distinguishes the polynomial-threshold result from the paper's further near-linear clock claim.
+
+## Two claims checked against the target
+
+### A counting obstruction in a diagonalization attempt
+
+Stefan Rass, [On the Existence of Weak One-Way Functions](https://arxiv.org/pdf/1609.01575v4), v4, July 2023. The following critique concerns the inference to (49) on p. 40, not the truth of the conjecture.
+
+1. Definitions 2.1 and 2.3 and Theorem 2.4 on p. 4 use circuits. For each polynomial size bound S, there must be a threshold N such that **for every** ℓ ≥ N and **every** circuit of size ≤ S(ℓ), the inversion bound holds. Page 37 explicitly discusses this order.
+2. Section 4.2, pp. 11–12, retains only the first ⌈log₂ ℓ⌉ bits from a length-ℓ code. Equation (7) counts at least 2^ℓ/(2ℓ) padded encodings **if a machine already has a code fitting this prefix at this length**. Each fixed machine can eventually fit, with a threshold depending on its description.
+3. In §4.8 on p. 40, the display immediately before (49) uses (7) for the machine interpreting a given circuit C, counting codes of machines computing the same function as that interpreter. The argument needs the count uniformly for arbitrary polynomial-size circuits at length ℓ. Let D(C) be the set of length-ℓ codes computing the same function as C even just on ℓ-bit inputs. Distinct Boolean functions give disjoint sets. If every D(C) had size ≥ 2^ℓ/(2ℓ), at most 2ℓ distinct such functions could be covered, since only 2^ℓ codes exist.
+4. For every ℓ ≥ 3 there are 2^ℓ > 2ℓ different point tests x ↦ [x = a], one for each ℓ-bit a. Each is the AND of ℓ literals and uses at most ℓ negations and ℓ−1 binary AND gates. Thus a single bound S(ℓ) = 2ℓ already contradicts the needed uniform encoding count at every such ℓ. Indeed there are only 2^⌈log₂ ℓ⌉ ≤ 2ℓ possible retained prefixes, so some test has **no** code at this length. Requiring equivalence on all strings only shrinks D(C).
+5. A threshold for each fixed machine does not give a common threshold for all circuits allowed to vary with ℓ. This invalidates the displayed counting step used for the error estimate. It gives neither an efficient inverter nor a refutation of one-wayness, and by itself says nothing against a different argument limited to fixed uniform machines.
+
+### Guaranteed success versus inversion probability
+
+Gao Ming, [A proof of P≠NP](https://arxiv.org/pdf/2203.05022v16), v16, December 2026. Theorem 13 bounds the average cost of **guaranteed-success** algorithms for an intermediate problem. The text leading to Theorem 14 on printed p. 39 invokes that bound to infer one-wayness. Even granting such a cost bound, one needs a further argument about algorithms that can fail. For example, a cost of one step on a 1−2^(−n) fraction and 2^(2n) steps on the remainder gives exponential mean cost while truncation after one step succeeds with overwhelming probability. This numerical illustration shows the missing logical implication, without asserting that these are the costs of solving that paper's specific problem.
+
+## Recent results with hypotheses
+
+* Suvradip Chakraborty, James Hulett, Dakshita Khurana and Kabir Tomer, [Non-Trivial Zero-Knowledge Implies One-Way Functions](https://arxiv.org/pdf/2602.17651v1), February 2026, informal Theorem 1. The implication assumes NP is not contained in ioP/poly and non-trivial constant-round public-coin computational zero-knowledge arguments for NP exist.
+* Dimitrios Myrisiotis, [One-Way Functions and Local Descriptions of Random Data](https://eprint.iacr.org/2026/2776), Cryptology ePrint 2026/2776, November 2026. The abstract reports another equivalence, with average-case hardness of estimating quantiles of the shortest local descriptions in a specified random-data model. An independent proof of the requisite hardness would still be needed.

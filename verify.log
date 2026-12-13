@@ -1,0 +1,67 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+✔ [2/32] Built OWF.Basic
+✔ [3/32] Built OWF.Asymptotic
+✔ [4/32] Built OWF.Counting
+✔ [5/32] Built OWF.Poly
+✔ [6/32] Built OWF.Fourier
+✔ [7/32] Built OWF.Security
+✔ [8/32] Built OWF.Separation
+✔ [9/32] Built OWF.Collision
+✔ [10/32] Built OWF.Tag
+✔ [11/32] Built OWF.Generator
+✔ [12/32] Built OWF.Growth
+✔ [13/32] Built OWF.Mask
+✔ [14/32] Built OWF.Difference
+✔ [15/32] Built OWF.Simultaneous
+✔ [16/32] Built OWF.Resample
+✔ [17/32] Built OWF.Diagonal
+✔ [18/32] Built OWF.Tree
+✔ [19/32] Built OWF.Probes
+✔ [20/32] Built OWF.Agreement
+✔ [21/32] Built OWF.Enumeration
+✔ [22/32] Built OWF.Compact
+✔ [23/32] Built OWF.OracleBound
+✔ [24/32] Built OWF.Sharp
+✔ [25/32] Built OWF.Local
+✔ [26/32] Built OWF.Oracle
+✔ [27/32] Built OWF.Threshold
+✔ [28/32] Built OWF.Boundary
+✔ [29/32] Built OWF.Exclusion
+✔ [30/32] Built OWF.Windows
+✔ [31/32] Built OWF
+Build completed successfully.
+def OWF.Secure : (Bits → Bits) → Prop :=
+fun f => ∀ (A : Attack), Poly A → ∀ (k d : Nat), ∃ N, ∀ (n : Nat), N ≤ n → n ^ d * successes f A k n < trials k n
+def OWF.OneWay : (Bits → Bits) → Prop :=
+fun f => Poly f ∧ Secure f
+def OWF.ExistsOWF : Prop :=
+∃ f, OneWay f
+def OWF.Windows.BoundedWindows : Prop :=
+∃ T B, ∀ (m : Nat), ∃ i, i < B ∧ Poly (Oracle.candidate i) ∧ Windows.Pass T m (Oracle.candidate i)
+'OWF.Poly.work_bound' depends on axioms: [propext, Quot.sound]
+'OWF.existsAnyOWF_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Local.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Local.exact_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Local.randomized_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Local.negligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.attackPairAt_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.hardMap' does not depend on any axioms
+'OWF.hardMap_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.hardMap_not_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.hardMap_unpredictable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.two_boundaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Windows.finite_involutions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Windows.involutions_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Windows.bounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Oracle.invert_mask' depends on axioms: [propext]
+'OWF.Oracle.table_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Oracle.common_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Oracle.oracle_and_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Oracle.oracle_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.generator_implies_owf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Secure.negligible_collisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Secure.negligible_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.Secure.superpolynomial_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.OneWay.prefix_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OWF.existsOWF_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 585 library theorem declarations (including generated names). Axioms: [propext, Quot.sound, Classical.choice]
