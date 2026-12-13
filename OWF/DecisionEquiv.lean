@@ -13,26 +13,34 @@ theorem poly_exampleView {f : Bits → Bits} (hf : Poly f) : Poly (exampleView f
 
 theorem poly_exampleLabel : Poly exampleLabel := poly_target BitGame.poly_secret
 
-/-- Search over the outer length too. Merely obtaining a different
-    successful classifier at each length would not suffice. -/
-theorem hard_of_oneWay {f : Bits → Bits} (hf : OneWay f) :
-    Hard (exampleView f) exampleLabel 6 := by
-  intro A ha l
-  obtain ⟨C,hC,k,hsearch⟩ := nested_search hf.1 ha l
+/-- The advice index may vary arbitrarily with the length. Only the
+    polynomial size bound and the evaluator are fixed in advance. -/
+theorem defeats_menu {f : Bits → Bits} (hf : OneWay f)
+    {A : Family} (ha : Poly A) (l d : Nat) :
+    ∃ M, ∀ N : Nat, M ≤ N → ∀ i : Nat, i ≤ (N+2)^d →
+      ¬competitive (exampleView f) exampleLabel N (coins l N)
+        (fun y r => A (unary i,unary N,y,r)) (N^6) := by
+  obtain ⟨C,hC,k,hsearch⟩ := menu_search hf.1 ha l d
   obtain ⟨K,hK⟩ := Amp.secure_half hf.2 C hC k
   obtain ⟨L,hL⟩ := exp_dominates_mul 8 5
-  refine ⟨(max (max 4 L) ((max 8 K)^2))^2,fun N hN hc => ?_⟩
-  obtain ⟨n,hn,lo,hi⟩ := Amp.cover 0 _ N hN
+  refine ⟨(max (max 4 L) ((max 8 K)^2))^2,fun N hN i hi hc => ?_⟩
+  obtain ⟨n,hn,lo,hiN⟩ := Amp.cover 0 _ N hN
   obtain ⟨m,hm,hlo,hhi⟩ := Amp.cover 0 (max 8 K) n (Nat.le_trans (Nat.le_max_right _ _) hn)
   let b := n + coins l N
   have hb : BitGame.close (BitGame.publicView f) BitGame.secret n b
-      (fun y r => predictor A N (unary n,y,r)) (n^4) := by
+      (fun y r => predictor (atIndex A (unary i)) N (unary n,y,r)) (n^4) := by
     simp only [predictor,unary_length]
-    exact calibrate (by omega) lo hi (Nat.le_of_lt (hL n (by omega))) hc
-  have hh := BitGame.hybrid f (BitGame.nextBit (predictor A N) n) m b (m^2)
+    exact calibrate (by omega) lo hiN (Nat.le_of_lt (hL n (by omega))) hc
+  have hh := BitGame.hybrid f (BitGame.nextBit (predictor (atIndex A (unary i)) N) n) m b (m^2)
     (fun _ hj => BitGame.transfer_bits (by omega) hlo hhi hj hb) (IL.verifies f m)
   rw [IL.real_verifies] at hh
-  exact BitGame.contradict_half (by omega) hh (hsearch m n N hlo hhi lo hi) (hK m (by omega))
+  exact BitGame.contradict_half (by omega) hh (hsearch m n N i hlo hhi lo hiN hi) (hK m (by omega))
+
+theorem hard_of_oneWay {f : Bits → Bits} (hf : OneWay f) :
+    Hard (exampleView f) exampleLabel 6 := by
+  intro A ha l
+  obtain ⟨M,hM⟩ := defeats_menu hf (ha.comp (Poly.snd (X := Bits))) l 0
+  exact ⟨M,fun N hN => hM N hN 0 (Nat.zero_le _)⟩
 
 theorem hard_iff :
     (∃ g : Bits → Bits, Poly g ∧ ∃ label : Bits → Bool, Poly label ∧

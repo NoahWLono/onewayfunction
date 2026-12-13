@@ -145,6 +145,64 @@ open OWF
 #print axioms OWF.TM.correct
 #print axioms OWF.TM.classification_iff
 
+#print axioms OWF.DecisionGame.menu_search
+#print axioms OWF.DecisionGame.defeats_menu
+#print axioms OWF.Menu.complete
+#print axioms OWF.Menu.transfer
+#print axioms OWF.Menu.gap
+#print axioms OWF.Menu.criterion
+#print axioms OWF.DecisionGame.block_gap
+#print axioms OWF.IP.mask
+#print axioms OWF.IP.orthogonal
+#print axioms OWF.IP.rectangle
+#print axioms OWF.IP.corr_bound
+#print axioms OWF.IP.agreement_five_eighths
+#print axioms OWF.IP.masked_bound
+#print axioms OWF.IP.passes_cuts
+#print axioms OWF.IP.communication
+#print axioms OWF.IP.streaming
+#print axioms OWF.IP.optimal
+#print axioms OWF.IP.control
+#print axioms OWF.Rel.plain_iff
+#print axioms OWF.Rel.existence_iff
+#print axioms OWF.Rel.code
+#print axioms OWF.Rel.horizon
+#print axioms OWF.Rel.strategy_run
+#print axioms OWF.Rel.strategy_count
+#print axioms OWF.Rel.positive_prefix
+#print axioms OWF.Rel.Sparse.bound
+#print axioms OWF.Rel.collapse
+#print axioms OWF.Rel.invert
+#print axioms OWF.Rel.negative
+#print axioms OWF.Rel.baire
+#print axioms OWF.Rel.regular_dense
+#print axioms OWF.Rel.regular_excludes
+#print axioms OWF.Rel.no_dense_requirements
+#print axioms OWF.Effective.depth
+#print axioms OWF.Effective.stable
+#print axioms OWF.Effective.cost_bound
+#print axioms OWF.Effective.new_cost
+#print axioms OWF.Effective.project
+#print axioms OWF.Effective.slice_mean
+#print axioms OWF.Effective.chosen
+#print axioms OWF.Effective.hard
+#print axioms OWF.Effective.finish
+#print axioms OWF.Effective.defeats
+#print axioms OWF.Rel.hidden
+#print axioms OWF.Rel.hidden_secure
+#print axioms OWF.Rel.hidden_not_poly
+#print axioms OWF.Rel.positive
+#print axioms OWF.Rel.positive_not_poly
+#print axioms OWF.Rel.positive_exists
+#print axioms OWF.Rel.sparse_boundary
+#print axioms OWF.Oracle.pick_weight
+#print axioms OWF.Oracle.weighted_bound
+#print axioms OWF.Oracle.prediction_bound
+#print axioms OWF.Oracle.advice_bound
+#print axioms OWF.Rel.hidden_agreement
+#print axioms OWF.Rel.advice_gap
+#print axioms OWF.Rel.plain_advice_gap
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

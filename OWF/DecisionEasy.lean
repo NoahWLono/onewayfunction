@@ -3,15 +3,15 @@ import OWF.Difference
 
 namespace OWF.DecisionGame
 
-/-- Decode the adjacent differences and read the position specified by the
+/-- Decode the observed image and read the position specified by the
     public prefix. Appending one true bit per decoded bit handles the right
     boundary, while leaving the empty word unchanged. -/
-def decodeDiff (y : Bits) : Bool :=
-  let x := suffixXor (fstB (sndB y))
+def decodeBy (inv : Bits → Bits) (y : Bits) : Bool :=
+  let x := inv (fstB (sndB y))
   bit (x ++ unary x.length) (sndB (sndB y)).length
 
-theorem poly_decodeDiff : Poly decodeDiff := by
-  have hx := poly_suffixXor.comp (poly_fstB.comp poly_sndB)
+theorem poly_decodeBy {inv : Bits → Bits} (hi : Poly inv) : Poly (decodeBy inv) := by
+  have hx := hi.comp (poly_fstB.comp poly_sndB)
   exact BitGame.poly_bit.comp
     ((Poly.append.comp (hx.pair (Poly.size.comp hx))).pair (poly_sndB.comp poly_sndB))
 
@@ -60,18 +60,26 @@ private theorem recover (z : Bits) (n : Nat) (hlo : n^2 ≤ z.length)
       rw [List.getElem?_append_right (by omega), ht, Nat.sub_self, hmark]
       simp [unary, List.getElem?_replicate, Nat.pos_of_ne_zero hz]
 
-theorem decodeDiff_correct (z : Bits) :
-    decodeDiff (BitGame.publicView diff z) = BitGame.secret z := by
+theorem decodeBy_correct {f inv : Bits → Bits} (h : ∀ x, inv (f x) = x) (z : Bits) :
+    decodeBy inv (BitGame.publicView f z) = BitGame.secret z := by
   let n := Amp.base 0 z.length
   have hlo : n^2 ≤ z.length := (Amp.base_spec 0 z.length).1
   have hhi : z.length < (n+1)^2 := (Amp.base_spec 0 z.length).2
   have hn : n ≤ z.length := Nat.le_trans (Nat.le_pow (by decide)) hlo
   have hi := index_bound n (fstB (z.drop n))
   unfold n at hn hi
-  simp only [decodeDiff,BitGame.publicView,Keys.packed,BitGame.family,BitGame.view,
-    BitGame.secret,fstB_joinB,sndB_joinB,suffixXor_diff,List.length_take,
+  simp only [decodeBy,BitGame.publicView,Keys.packed,BitGame.family,BitGame.view,
+    BitGame.secret,fstB_joinB,sndB_joinB,h,List.length_take,
     Nat.min_eq_left hn,Nat.min_eq_left hi]
   exact recover z n hlo hhi
+
+def decodeDiff := decodeBy suffixXor
+
+theorem poly_decodeDiff : Poly decodeDiff := poly_decodeBy poly_suffixXor
+
+theorem decodeDiff_correct (z : Bits) :
+    decodeDiff (BitGame.publicView diff z) = BitGame.secret z :=
+  decodeBy_correct suffixXor_diff z
 
 /-- The bit experiment for adjacent differences admits exact, efficient
     prediction on every source word, including noncanonical keys. -/

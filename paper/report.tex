@@ -10,7 +10,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{COMPLEXITY THEORY}\quad / \quad One-way functions}
 \fancyhead[R]{\sffamily\footnotesize\color{sea}LEAN 4.19.0}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 4\quad $\cdot$\quad 12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Research checkpoint 5\quad $\cdot$\quad 13 December 2026}
 \fancyfoot[R]{\sffamily\small\color{ink}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.35pt}
 \setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
@@ -37,7 +37,7 @@
 \vspace{4pt}
 {\large Inversion, conditional sampling and prediction in Lean\par}
 \vspace{7pt}
-\note{\textbf{Status.} Existence remains open. Lean verifies that one-way functions exist exactly when a specified efficient binary classification problem has an eventual accuracy gap greater than $N^{-6}$ against every uniform polynomial-time classifier. The gap is proved only for restricted reads.}
+\note{\textbf{Status.} Existence remains open. Lean verifies that one-way functions exist exactly when a specified efficient binary classification problem has an eventual accuracy gap greater than $N^{-6}$ against every uniform polynomial-time classifier. We prove the gap under restrictions on reads, communication or streaming memory.}
 
 \sub{The question}
 Can one fixed, publicly specified polynomial-time algorithm compute a function that is hard to invert on random inputs? Given the output, the attacker may return any valid preimage. Both algorithms must work across input lengths.
@@ -48,23 +48,21 @@ Can one fixed, publicly specified polynomial-time algorithm compute a function t
 \toprule
 \textbf{Setting}&\textbf{Conclusion}&\textbf{Page}\\
 \midrule
-Local queries&An exact inversion optimum for an explicit permutation coexists with a linear-time inverse.&3\\
-Diagonalization&A computable permutation defeats all efficient attackers but provably lacks an efficient evaluator.&4\\
-Finite lengths&A uniform program bound would turn arbitrarily long finite tests into a proof of existence.&5\\
-Oracle access&One length-doubling oracle defeats any given countable family of polynomial-query adversaries.&6\\
-Consequences&One-way functions imply a decision problem outside $\mathsf P$ with efficient witness verification.&7\\
+Inversion&Sharp query bounds and a secure but inefficient permutation.&3--4\\
+Uniformity&Finite tests, an oracle construction and consequences for decision problems.&5--7\\
 Universal map&A fixed efficient map $U$ is one-way exactly when one-way functions exist.&8--9\\
-Amplification&A common inverse-polynomial failure rate suffices. Existence is equivalent to divergence of an explicit sequence.&10--11\\
-Control test&An easy function defeats any fixed initial set of budgets.&12\\
-Tape machines&Two simulations identify the efficient programs.&13\\
-Length intervals&Nonexistence forces simultaneous inversion on long intervals. Peak budgets give a second growth criterion.&14--15\\
-Public keys&A short key may depend on both attack and length. A finite test specifies the remaining lower bound.&16--17\\
-Sampling&A hash construction recovers the input distribution. An equivalent problem asks for simulation of a single bit.&18--20\\
-Prediction&One explicit binary accuracy gap is equivalent to existence. A control case shows the limit of a read bound.&21--23\\
+Amplification&Weak hardness suffices. An explicit sequence characterizes existence. An easy map passes any fixed initial budgets.&10--12\\
+Machines&Two simulations identify the efficient programs.&13\\
+Length intervals&Nonexistence forces simultaneous inversion on long intervals. Peak budgets give a growth criterion.&14--15\\
+Public keys&A short key may depend on both attack and length.&16--17\\
+Sampling&Hashing recovers the input distribution. An equivalent problem asks for simulation of one bit.&18--20\\
+Prediction&One binary accuracy gap characterizes existence, even with a polynomial number of choices of classifier.&21--24\\
+Streaming&An inner product bound limits repeated scans. An efficient control shows why the general case remains open.&25--26\\
+Oracle models&Finite search builds a hard table. Changing few addresses can reverse relative existence. Even advice fails to recover the hidden values.&27--30\\
 \bottomrule
 \end{tabularx}
 
-\lean{\code{TM.divergence_iff}, \code{Keys.window_iff} and \code{TM.classification_iff} give equivalent tests for the open target \code{OWF.TM.ExistsOWF}. See page 24 for verification.}
+\lean{\code{TM.divergence_iff}, \code{Keys.window_iff} and \code{TM.classification_iff} give equivalent tests for the open target \code{OWF.TM.ExistsOWF}. See page 31 for verification.}
 \newpage
 \head{02}{The experiment and its cost model}
 Choose $X$ uniformly from $\bits^n$ and, independently, choose $R$ uniformly from $\bits^{(n+2)^k}$. Give the deterministic attack program $A$ the triple $(1^n,f(X),R)$. Write $Z$ for its output. The success probability is
@@ -666,18 +664,231 @@ Uniform polynomial time & $0$ attainable & \textcolor{rust}{open}\\
 
 \lean{\code{DecisionGame.scales}, \code{embed_bit}, \code{determined_bit}, \code{local_gap}, \code{local_both}, \code{diff_optimal}, \code{control} in the same namespace.}
 \newpage
-\head{24}{Verification and research context}
+\head{24}{Allowing the program to change with length}
+The equivalence on page 21 tests each fixed machine at all sufficiently large lengths. Can the index of the classifier depend on $N$? A polynomial number of choices can be allowed. The proof never has to estimate the accuracy of any classifier.
+
+\sub{A finite list of clocked programs}
+Fix three exponents $c,\ell,d$ with $d\ge1$. At source length $N$, give program $i$ the request $J(1^N,J(v,r))$, using $b=(N+2)^\ell$ coin bits and the interpreter on page 8 with budget $(N+2)^c$. The index ranges from $0$ through $(N+2)^d$. Only the singleton word $[1]$ predicts one.
+
+Let $C_i$ be the number of correctly labeled pairs of seed and tape in the experiment of page 22 with $f=U$. As before, $O_N$ is the number of correct seeds for the Bayes rule. The executable predicate $\mathcal G(c,\ell,d,N)$ tests
+\[
+      N^6 \max_{i\le(N+2)^d} C_i + 2^N 2^b < N^6 O_N 2^b.
+\]
+\note{\textbf{Theorem.} For any fixed $d\ge1$, existence of one-way functions is equivalent to
+\[
+        \forall c,\ell\ \exists M\ \forall N\ge M,\quad
+             \mathcal G(c,\ell,d,N).
+\]
+The displayed estimate for arbitrary clocks is open. Choosing the index at each length carries $O(\log N)$ bits of information.}
+
+\sub{How to remove the choice of index}
+Given a challenge at length $m$, try every $N\le(m+1)^4$ and every $i\le((m+1)^4+2)^d$. Run the reconstruction from pages 20 and 22 with that fixed pair, then check the candidate preimage. Each run uses fresh blocks within the chain. Different runs may use the same tape. The success event of the combined search contains the success event of any one run.
+
+A competitive choice at arbitrarily late lengths would therefore give a single efficient inverter with high success at arbitrarily late inner lengths. If one-way functions exist, $U$ is secure, excluding these choices. In the reverse direction, every fixed efficient classifier compiles to one fixed index with a sufficient clock for the given tape exponent. Eventually that index occurs in the list. Page 21 applies.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=sea,fill=fog,rounded corners=2pt,inner sep=6pt,align=center}]
+\node[box] (a) at (0,0) {Given $U(x)$\\and $1^m$};
+\node[box] (b) at (4.5,0) {Reconstruct $z$ for\\each pair $(N,i)$};
+\node[box] (c) at (10,0) {Accept if $|z|=m$\\and $U(z)=U(x)$};
+\draw[->,thick,ink] (a) -- (b);
+\draw[->,thick,ink] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\lean{\code{DecisionGame.menu_search}, \code{DecisionGame.defeats_menu}, \code{Menu.complete}, \code{Menu.transfer}, \code{Menu.gap}, \code{Menu.criterion}.}
+\newpage
+\head{25}{A bound for two communicating parties}
+The parity argument on page 23 needs an unread position. A classifier that sees the entire feature can still have difficulty if its computation is split between two parties. The key example is binary inner product.
+\[
+   x,y\in\bits^{2k},\qquad x\cdot y=\bigoplus_{j=1}^{2k} x_j y_j.
+\]
+Alice knows $x$ and Bob knows $y$. At each node of a depth-$q$ protocol, one party sends a bit computed from its input and the transcript. Each leaf has a fixed output. There is no limit on local computation. Shorter paths can be padded.
+
+\note{\textbf{Theorem.} On independent uniform $x,y$, the probability of a correct answer to the inner product problem is at most
+\[
+       \frac12 + 2^{q-k-1}.
+\]
+In particular the probability is at most $5/8$ if $q+2\le k$. The estimate holds after averaging over independently chosen public coins.}
+
+\sub{Correlation on a rectangle}
+Write $H_{xy}=(-1)^{x\cdot y}$ and $D=2^{2k}$. Different rows are orthogonal. For two distinct row indices, flipping a column bit where the indices differ pairs opposite signs in the sum of products. Each row has squared norm $D$.
+
+For integral weights $a_x,b_y$ of absolute value at most one, put $u_y=\sum_x a_xH_{xy}$ and $r=2^k$. Orthogonality gives $\sum_y u_y^2=D\sum_x a_x^2\le D^2$. Summing the elementary inequality $2r u_y b_y\le u_y^2+r^2 b_y^2$ yields
+\[
+      \sum_{x,y} a_x H_{xy} b_y \le D^2/r=2^{3k}.
+\]
+The weights can restrict the inputs to a rectangle and carry a leaf sign.
+
+\sub{From one rectangle to a protocol}
+At a message from Alice, split the $a$ weights according to the two possible outcomes. For Bob, split $b$ instead. Induction through the protocol bounds the total signed correlation by $2^{q+3k}$. The correlation counts correct answers minus incorrect answers among $2^{4k}$ pairs. Solving for the fraction correct gives the theorem.
+
+For background see \href{https://doi.org/10.1137/0217015}{Chor and Goldreich} on inner product and \href{https://arxiv.org/pdf/1509.06257v1#page=72}{Roughgarden} on the simulation of multiple passes. The next page transfers the bound to the classification experiment.
+
+\lean{\code{IP.Talks}, \code{IP.orthogonal}, \code{IP.rectangle}, \code{IP.corr_bound}, \code{IP.agreement_general}, \code{IP.agreement_five_eighths}.}
+\newpage
+\head{26}{Reading the whole feature repeatedly}
+Write a public string as $u\,x\,y\,v$ with $|x|=|y|$. Hold $u,v$, the common length and all coins fixed. Suppose at every such cut the classifier can be computed by a $q$-bit protocol between holders of $x$ and $y$. A different protocol may be chosen for each restriction.
+
+\sub{Making a hidden bit depend on both halves}
+Use a block of $4k+1$ bits and the efficient involution
+\[
+        (b,x,y)\ \longmapsto\ (b\oplus(x\cdot y),x,y), \qquad |x|=|y|=2k.
+\]
+Under uniform inputs the displayed output is uniform. Fix the public masked bit. Recovering $b$ now amounts to computing the inner product, up to a fixed output flip. The agreement bound on page 25 gives at most $5/8$, and the transfer to the classification experiment only needs an upper bound of $3/4$.
+
+Embed this map on one slice of $U$. Use the header for the first position of the slice, as on page 23. With the surrounding data fixed there is one copy of the masked block in the public feature. The true bit is determined. A classifier within $N^{-6}$ of optimal would simulate the determined bit to within $m^{-2}$ on this header, contradicting the agreement bound. The length estimates give $k\ge q+2$ whenever $q^p\le N$ for a suitable fixed $p$ and sufficiently large $N$.
+
+\sub{Passes and storage}
+A streaming program makes $t+1$ complete left-to-right scans using $s$ bits of state. The state persists on rewind and transitions may depend on the pass. Alice simulates the prefix through $x$, then sends the state to Bob. He finishes the scan and returns the state if another pass remains. Announcing the final answer costs one bit.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\fill[sea!13] (0,0) rectangle (6,0.8);
+\fill[ink!10] (6,0) rectangle (12,0.8);
+\draw[ink] (0,0) rectangle (12,0.8);
+\draw[ink,thick] (6,-.12) -- (6,.92);
+\node at (3,.4) {Alice reads $u\,x$};
+\node at (9,.4) {Bob reads $y\,v$};
+\draw[->,sea,thick] (3,1.1) -- node[above] {$s$ bits on each pass} (9,1.1);
+\draw[->,ink,thick] (9,-.3) -- node[below] {$s$ bits on each rewind} (3,-.3);
+\end{tikzpicture}
+\end{center}
+\note{\textbf{Corollary.} For fixed $p\ge1$ sufficiently large and all sufficiently large $N$, every such randomized program has accuracy deficit greater than $N^{-6}$ whenever
+\[
+           \big((2t+1)s+1\big)^p\le N .
+\]
+The same conclusion holds for the control below.}
+
+The control applies the mask to the longest prefix of length $4k+1$, leaving up to three final bits unchanged. It has an efficient inverse. A single polynomial-time classifier attains the Bayes score at every $N\ge16$. Thus this communication bound still permits an efficient optimum.
+
+\lean{\code{DecisionGame.block_gap}, \code{IP.masked_bound}, \code{IP.communication}, \code{IP.passes_cuts}, \code{IP.streaming}, \code{IP.optimal}, \code{IP.control}.}
+\newpage
+\head{27}{An effective construction of a hard table}
+The compactness proof on page 6 makes an infinite sequence of choices. One can instead compute each entry by finite search, given effective access to the strategy list $E$. The search must allow a test at length $t$ to read entries at much larger lengths.
+
+\sub{How far can a finite set of tests see?}
+Call $(t,i)$ a violation when $i<t$ and the success fraction exceeds the bound on page 6. Let $V_n$ count violations at lengths $t<n$. Compute a nondecreasing integer $D_n\ge n$ such that entries at lengths strictly below $D_n$ determine $V_n$ on length-doubling tables.
+
+For each test, enumerate the tapes, challenges and branches of the query trees. At a query of length $a$, follow every answer of length $2a$. Include the lengths queried, the hidden input length and the length relevant for evaluating a valid guess. There are finitely many branches. Taking maxima and a strict upper cutoff gives the required bound.
+
+\sub{Fixing a new length by a finite average}
+At stage $n$, the entries of lengths below $n$ are fixed. Complete the other entries independently and uniformly up to $D_n$. The invariant is
+\[
+                       \E[V_n]\le n/(n+1).
+\]
+Increasing the completion cutoff to $D_{n+1}$ leaves this expectation unchanged. The length-$n$ entries are still uniform, so the resampling calculation on page 6 applies even with the fixed prefix. The expected number of new violations is at most $1/((n+1)(n+2))$. Adding gives $(n+1)/(n+2)$.
+
+Averaging over the possible length-$n$ slices gives the same mean. Choose the first slice meeting the new invariant. This requires only finite sums and integer comparisons. Evaluation at $x$ runs $|x|+1$ stages and keeps the entry at $x$.
+
+\note{\textbf{Why every test passes.} For fixed $n$ continue to stage $m=D_n$. All completions now give the same integer $V_n$. It is at most $V_m$ on each completion and hence at most $\E[V_m]\le m/(m+1)<1$. Thus $V_n=0$.}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\fill[ink!10] (0,0) rectangle (4,0.8);
+\fill[sea!30] (4,0) rectangle (6,0.8);
+\fill[fog] (6,0) rectangle (13,0.8);
+\draw[ink] (0,0) rectangle (13,0.8);
+\foreach \x in {4,6}{\draw[ink] (\x,0)--(\x,.8);}
+\node at (2,.4) {Fixed prefix};
+\node at (5,.4) {Slice $n$};
+\node at (9.5,.4) {Average over completions};
+\node[below] at (0,0) {$0$};
+\node[below] at (4,0) {$n$};
+\node[below] at (6,0) {$n+1$};
+\node[below] at (13,0) {$D_{n+1}$};
+\end{tikzpicture}
+\end{center}
+The search enumerates enormous sets of tables. Computability here is relative to the list of strategies. The diagram shows one stage schematically. The final interval can be empty. The next pages specialize it to explicit lists and prove an obstruction to any efficient implementation.
+
+\lean{\code{Effective.depth}, \code{stable}, \code{cost_bound}, \code{new_cost}, \code{project}, \code{slice_mean}, \code{chosen}, \code{hard}, \code{finish}, \code{defeats} in the same namespace.}
+\newpage
+\head{28}{Changing few addresses changes the answer}
+Fix a table $F$ with $|F(x)|=2|x|$ and a cutoff $m$. Give a program on $x$ a clock $B=(|x|+2)^k$. Starting with empty state, run $B$ rounds. Two fixed polynomial-time subroutines compute a query from input and state, then a new state from input, state and reply. Truncate queries and states to $B$ bits. The last state is the output. The evaluator and attackers have access to the same table.
+
+This is the function-oracle model used below. A polynomial-time table can be simulated internally, and a program can ignore it. Lean proves that for such tables the existence question coincides with the ordinary tape-machine question on page 13.
+
+\note{\textbf{Theorem.} Two length-doubling tables $F^+,F^-$ can both agree with $F$ below length $m$, with one-way functions existing relative to $F^+$ and absent relative to $F^-$. At each length $n$, all three tables agree outside a common set of at most $2^{\lfloor n/3\rfloor}$ addresses.}
+
+\sub{One address format for both constructions}
+Reserve $A_m(z)=J(1^{m+|z|},z)$ of length $2m+3|z|+1$. The payload is unique and has at most $\lfloor n/3\rfloor$ bits. This gives the bound and exponentially small relative density. Stored replies are padded to twice the address length.
+
+\textbf{Positive case.} Store $T(z)$ at $A_m(z)$, with $T$ constructed by page 27. To choose its tests, unroll each possible clocked attack into an adaptive tree. Route a reserved query through $T$ and pad the response. At other addresses use the fixed $F$. This defines the trees before $T$ is chosen. Their inversion counts are preserved exactly. The map $T$ is now efficient by reading one distinct address and is secure against all relative attackers.
+
+\textbf{Negative case.} For program $i$ on $n$-bit inputs of clock $B$, store an inversion answer for output $y$ at the address with payload
+\[
+                  J(1^i,J(1^n,J(y,1^B))).
+\]
+Proceed by increasing address length. Exhaustively find a preimage using the earlier table. The address is longer than $B$, so later changes cannot affect this computation on any $n$-bit input. For each fixed program, querying this address and taking the first $n$ reply bits is an efficient exact inverter on every genuine challenge.
+
+\lean{\code{Rel.existence_iff}, \code{Rel.horizon}, \code{Rel.Sparse.bound}, \code{Rel.hidden_secure}, \code{Rel.invert}, \code{Rel.negative}, \code{Rel.sparse_boundary}.}
+\newpage
+\head{29}{The limits of dense open requirements}
+Consider all length-doubling tables. Specifying the values on every input shorter than a cutoff gives a basic neighborhood. Call a property \emph{open} if the membership of each table satisfying it can be certified by a finite prefix. Call it \emph{dense} if every finite prefix has a satisfying extension.
+
+Both answers to relative existence are dense by page 28. See \href{https://doi.org/10.1109/SFCS.1987.30}{Blum and Impagliazzo} for background on generic oracles. There is a stronger asymmetry. Simultaneous perfect inversion on arbitrarily late length intervals holds on a countable intersection of dense open sets.
+
+\sub{One finite certificate of perfect inversion}
+Number the programs as on page 28. For each $i$ fix its inverter using the reserved address with $m=0$. For $q\ge1$ and $M\in\N$, require that there exist $n\ge M$ such that
+\[
+ \begin{gathered}
+     \text{for every } n\le t\le n^q\ \text{and every } i\le t,\\
+     \text{the fixed inverter for }i\text{ succeeds on all }t\text{-bit inputs.}
+ \end{gathered}
+\]
+A witnessing interval involves finitely many programs and inputs. Each forward computation has a bounded query length and a bounded output length. The inversion request therefore also has a bounded length, and the proposed preimage can be checked within the forward bound. The requirement is open.
+
+It is dense as well. Preserve the given prefix, then start the negative construction on page 28 beyond its cutoff. Every sufficiently late request has its correct answer. In particular, a whole interval can be chosen past $M$ with all the required inversions.
+
+\sub{Meeting additional requirements}
+For a countable list of dense open properties, refine the given prefix to meet each in turn, taking a longer prefix that certifies the property just met. The resulting consistent union is a total table. Interleave any proposed countable list with the interval requirements for all $q,M$.
+
+\note{\textbf{Consequence.} Every finite prefix can be extended to meet every property on the proposed list while ruling out all relative one-way functions. For each fixed program there are arbitrarily late lengths of perfect inversion by its own fixed efficient attacker.}
+
+This is a statement about Baire category. It gives no probability estimate for random tables. The bound on page 6 concerns a different quantifier, with strategies specified before the table is chosen.
+
+\lean{\code{Rel.baire}, \code{Rel.perfect_open}, \code{Rel.band_open}, \code{Rel.band_dense}, \code{Rel.regular_dense}, \code{Rel.regular_excludes}, \code{Rel.no_dense_requirements}.}
+\newpage
+\head{30}{Can the hidden table be approximated?}
+Let $T$ be the hidden table inside $F^+$ on page 28. It is computable whenever the base $F$ is computable. One might seek an ordinary efficient algorithm that reproduces some appreciable fraction of its values. The list of tests used to construct $T$ includes one for each predictor with access to $F$. These tests rule out even a version with advice.
+
+\note{\textbf{Theorem.} For every polynomial-time evaluator $g(a,x)$, at all sufficiently large $n$, for every advice string $a$ and every integer $d\ge0$,
+\[
+  n^{2d+6} 2^{|a|}\le 2^n \quad\Longrightarrow\quad
+    \pr_{X\in\bits^n}[g(a,X)=T(X)] < n^{-d}.
+\]
+The advice can depend arbitrarily on $n$ and the table. The result even allows a predictor with access to the original $F$ in the model of page 28.}
+
+\sub{Inverting a proposed evaluator with collisions}
+Fix $a$ and put $B=2^n$. For each proposed value $y$ let $L_y$ be the number of inputs with $g(a,x)=y$ and $k_y$ the number among these where $T(x)=y$. On challenge $y$, enumerate the proposed fiber. Assign at least $\lfloor B/L_y\rfloor$ of the $B$ possible $n$-bit tapes to each of its members when $L_y>0$.
+
+There are $k_y$ agreeing challenges counted by input, and at least $k_y\lfloor B/L_y\rfloor$ tapes succeed on each. If $S_y$ counts successful pairs restricted to inputs with proposed value $y$, then $B k_y^2\le2 L_y S_y$. Summing by the weighted Cauchy inequality, using $\sum L_y=B$, gives
+\[
+               K^2\le 2\sum_y S_y,\qquad K=\sum_y k_y .
+\]
+Thus agreement fraction $\delta$ gives inversion probability at least $\delta^2/2$. The inversion test has unlimited time and makes no oracle queries.
+
+\sub{One test covers all advice}
+Write $b=|a|\le n$. Guess a random prefix $J(\mathrm{code}(b),a)$ before sampling the proposed fiber. Its length is $2|\mathrm{code}(b)|+1+b$, with $2^{|\mathrm{code}(b)|}\le b+1$. Combining this cost with page 6 for the test gives
+\[
+            K^2\le 12n(n+1)(n+2)(b+1)^2\,2^{b+n}.
+\]
+The polynomial factor is below $n^6$ for $n\ge385$ and $b\le n$. This proves the stated obstruction for this construction. No such estimate has been shown for the efficient universal candidate's inversion problem.
+
+\lean{\code{Oracle.pick_weight}, \code{Oracle.weighted_bound}, \code{Oracle.prediction_bound}, \code{Oracle.advice_bound}, \code{Rel.hidden_agreement}, \code{Rel.plain_advice_gap}.}
+\newpage
+\head{31}{Verification and research context}
 \sub{Reproducing the check}
 The source archive pins Lean 4.19.0 and uses its bundled libraries. There is no Mathlib dependency. In the extracted project run
 \begin{verbatim}
     ./verify.sh
 \end{verbatim}
-The script builds the library and runs \code{Audit.lean}. That file prints the open definitions and axiom dependencies of the principal theorems. It also traverses the dependencies of the library's theorem declarations, rejecting axioms beyond \code{propext}, \code{Quot.sound} and \code{Classical.choice}. The audit covers 2,673 declarations including generated theorem names. The audit checks proof dependencies. It cannot establish that a definition captures the intended informal notion.
+The script builds the library and runs \code{Audit.lean}. That file prints the open definitions and axiom dependencies of the principal theorems. It also traverses the dependencies of the library's theorem declarations, rejecting axioms beyond \code{propext}, \code{Quot.sound} and \code{Classical.choice}. The audit covers 3,140 declarations including generated theorem names. The optional \code{Replay.lean} rechecks these theorems over Std with the same kernel. Neither check establishes that definitions capture the intended informal notion.
 
 \sub{Related work and limits of this investigation}
 \textbf{Average-case hardness.} Liu and Pass, \href{https://arxiv.org/pdf/2009.11514v1}{\emph{On One-way Functions and Kolmogorov Complexity}} (FOCS 2020, preprint Theorem 3.1), connect existence to mild average-case hardness of time-bounded Kolmogorov complexity for a suitable polynomial clock. Their equivalence identifies another route to the problem. Establishing the needed average-case lower bound remains the difficult part.
 
-\textbf{Relativization.} Baker, Gill and Solovay, \href{https://doi.org/10.1137/0204037}{\emph{Relativizations of the P =? NP Question}} (1975), give an oracle relative to which $\mathsf P=\mathsf{NP}$. The prefix argument on page 7 works with a common oracle too. Hence an existence proof valid unchanged relative to every oracle would fail. The particular favorable oracle on page 6 is consistent with that obstruction.
+\textbf{Relativization.} Baker, Gill and Solovay, \href{https://doi.org/10.1137/0204037}{\emph{Relativizations of the P =? NP Question}} (1975), give an oracle relative to which $\mathsf P=\mathsf{NP}$. The prefix argument on page 7 works with a common oracle too. Hence an existence proof valid unchanged relative to every oracle would fail. Pages 27--30 give direct Lean proofs in a specified function-oracle model.
 
 \textbf{Sampling and prediction.} See \href{https://cseweb.ucsd.edu/~russell/format.ps}{Impagliazzo's thesis, Theorem 4.2.2}, for the distributional equivalence and \href{https://arxiv.org/pdf/2409.12744v1#page=16}{Hirahara, Lu and Nanashima, Theorem 3.7}, for conditional sampling. A related \href{https://arxiv.org/pdf/2610.16535v1#page=35}{white-box learning result} treats auxiliary inputs. The experiment on page 21 fixes one uniform source.
 
